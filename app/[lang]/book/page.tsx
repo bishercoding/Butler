@@ -102,7 +102,7 @@ async function Booking({ lang, searchParams }: { lang: Locale } & Pick<Props, "s
         <TakenCheck
           dates={{ butlerId: butler.id, type, start: date }}
           office={office}
-          confirmedHref={`/${lang}/book/confirmed`}
+          bookingHref={`/${lang}/bookings/details`}
           t={t}
           taken={
             <section className="mt-6 rounded-3xl bg-sand p-6">

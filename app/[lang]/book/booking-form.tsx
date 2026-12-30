@@ -13,6 +13,7 @@ import type { Calendar } from "@/lib/rules/booking";
 import {
   DRAFT_STEPS,
   type DraftField,
+  firstOpenStep,
   fitDraft,
   governorates,
   missingFields,
@@ -52,7 +53,7 @@ const choiceStyle =
 export function BookingForm(props: BookingFormProps) {
   const { t } = props;
   const saved = useDraft();
-  const wantedStep = Number(useSearchParams().get("step") ?? 1) - 1;
+  const stepInAddress = useSearchParams().get("step");
   const [showMissing, setShowMissing] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -63,7 +64,9 @@ export function BookingForm(props: BookingFormProps) {
       times: props.times.filter((time) => time.free).map((time) => time.value),
       taskIds: props.tasks.map((task) => task.id),
     });
-  const step = draft ? openStep(draft, wantedStep) : undefined;
+  // "Book again" fills in most answers, so start at the first one that is missing.
+  const wantedStep = stepInAddress === null ? undefined : Number(stepInAddress) - 1;
+  const step = draft && (wantedStep === undefined ? firstOpenStep(draft) : openStep(draft, wantedStep));
 
   // After moving to another step, start reading from its title.
   const lastStep = useRef(step);

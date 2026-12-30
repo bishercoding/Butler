@@ -11,7 +11,7 @@ import { isFree } from "@/lib/rules/search";
 import type { BookingFormProps } from "./booking-form";
 
 type Props = Pick<BookingFormProps, "dates" | "office"> & {
-  confirmedHref: string;
+  bookingHref: string;
   /** Shown when someone else has these dates. */
   taken: ReactNode;
   t: Dictionary["book"];
@@ -19,7 +19,7 @@ type Props = Pick<BookingFormProps, "dates" | "office"> & {
 };
 
 /** Shows the form only while nobody else has these dates. */
-export function TakenCheck({ dates, office, confirmedHref, taken, t, children }: Props) {
+export function TakenCheck({ dates, office, bookingHref, taken, t, children }: Props) {
   const account = useAccount();
   const state = useBookings();
   const holder = useHolder();
@@ -40,7 +40,7 @@ export function TakenCheck({ dates, office, confirmedHref, taken, t, children }:
         <h2 className="font-display text-2xl font-bold">{t.already.title}</h2>
         <p className="mt-2 leading-7">{fill(t.already.text, { number: booked.number })}</p>
         <Link
-          href={`${confirmedHref}?booking=${booked.number}`}
+          href={`${bookingHref}?booking=${booked.number}`}
           className="mt-5 inline-flex min-h-12 items-center rounded-full bg-forest px-7 font-medium text-cream hover:bg-forest-soft"
         >
           {t.already.action}

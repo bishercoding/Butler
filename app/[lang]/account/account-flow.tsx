@@ -225,9 +225,14 @@ function Profile({ account, locale, t, bookingHref }: ProfileProps) {
         )}
       </section>
 
-      <button type="button" onClick={signOut} className={`${linkButton} mt-6`}>
-        {t.signOut}
-      </button>
+      <div className="mt-6 flex items-center gap-6">
+        <Link href={`/${locale}/bookings`} className={`${linkButton} inline-flex items-center`}>
+          {t.bookings}
+        </Link>
+        <button type="button" onClick={signOut} className={linkButton}>
+          {t.signOut}
+        </button>
+      </div>
     </div>
   );
 }

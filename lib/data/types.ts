@@ -18,6 +18,8 @@ export type Butler = {
   yearsOfExperience: number;
   /** Null until there is a real photo. */
   photo: string | null;
+  /** The WhatsApp number of the work phone, 8 digits. Null until there is one. */
+  companyPhone: string | null;
 };
 
 export type Review = {
@@ -49,6 +51,8 @@ export type Settings = {
   minHoursBeforeStart: number;
   freeCancelHours: number;
   holdMinutes: number;
+  /** The office number for emergencies, 8 digits. Null until there is one. */
+  officePhone: string | null;
 };
 
 export type Customer = { name: string; /** 8 digits, without +965. */ phone: string };

@@ -64,3 +64,8 @@ export function openStep(draft: BookingDraft, wanted: number): number {
   const furthest = firstMissing === -1 ? DRAFT_STEPS.length : firstMissing;
   return Number.isInteger(wanted) ? Math.min(Math.max(wanted, 0), furthest) : 0;
 }
+
+/** Where to start when the form opens: the first missing answer, but never past the rules. */
+export function firstOpenStep(draft: BookingDraft): number {
+  return Math.min(openStep(draft, DRAFT_STEPS.length), DRAFT_STEPS.length - 1);
+}

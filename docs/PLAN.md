@@ -126,7 +126,7 @@ docs/              PRD and this plan
   - **Try it:** open the same butler and date in two tabs. Only one tab can hold the date. The other sees a clear message and other free butlers. Let a hold end, and the date opens again.
   - **Commit:** `Add booking summary, hold and payment step`
 
-- [ ] **M8. My bookings**
+- [x] **M8. My bookings**
   - Lists of coming and past bookings, and a details page
   - WhatsApp button with the booking number, and an office number
   - "Book again" fills in the same butler, tasks and address
