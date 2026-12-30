@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getButlers, getCalendar, getRatings, getSettings } from "../data/index.ts";
 import { addDays, kuwaitDate, kuwaitMoment } from "./dates.ts";
-import { filterButlers, isDateOpen, parseFilters, type ButlerFilters } from "./search.ts";
+import { filterButlers, isDateOpen, listFreeDates, parseFilters, type ButlerFilters } from "./search.ts";
 
 const now = kuwaitMoment("2027-01-01", "10:00");
 const today = kuwaitDate(now);
@@ -55,4 +55,23 @@ test("ratings are averages, and a new butler has none", async () => {
   const ratings = await getRatings();
   assert.deepEqual(ratings.yousef, { average: 4.5, count: 2 });
   assert.equal(ratings.noura, undefined);
+});
+
+test("a butler's calendar closes booked days, rest days and closed dates", () => {
+  const dates = listFreeDates("khaled", calendar, settings, now);
+  const on = (days: number) => dates.find((item) => item.date === addDays(today, days));
+  assert.equal(dates[0].date, today);
+  assert.equal(on(0)?.day, false);
+  assert.equal(on(1)?.day, true);
+  // Khaled has a week from day 4 to day 9, then rests on day 10.
+  for (const days of [4, 9, 10]) assert.equal(on(days)?.day, false, `day ${days}`);
+  // Working on day 3 would be a 7th day in a row.
+  assert.equal(on(3)?.day, false);
+  assert.equal(on(11)?.day, true);
+  assert.equal(on(11)?.week, true);
+  assert.equal(on(1)?.week, false);
+  // The last date to start is day 60. Its rest day, day 66, is still listed.
+  assert.equal(on(60)?.week, true);
+  assert.equal(on(61)?.day, false);
+  assert.equal(dates.at(-1)?.date, addDays(today, 66));
 });

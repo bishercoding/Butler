@@ -1,6 +1,6 @@
 import type { BookingType, Butler, IsoDate, LanguageCode, Settings, TaskId } from "../data/types.ts";
-import { checkAvailability, type Calendar } from "./booking.ts";
-import { isRealDate } from "./dates.ts";
+import { checkAvailability, MAX_WORK_DAYS_IN_A_ROW, type Calendar } from "./booking.ts";
+import { addDays, isRealDate, kuwaitDate } from "./dates.ts";
 
 export type ButlerFilters = {
   date?: IsoDate;
@@ -63,4 +63,33 @@ export function filterButlers(
       (!task || butler.taskIds.includes(task)) &&
       (!date || isFree(butler.id, type, date, calendar, settings, now)),
   );
+}
+
+export type FreeDate = {
+  date: IsoDate;
+  /** A one-day booking can start here. */
+  day: boolean;
+  /** A week can start here. */
+  week: boolean;
+};
+
+/**
+ * Every date from today, with what can start on it. It runs past the last date
+ * that can be booked, so a week starting on that date is fully included.
+ */
+export function listFreeDates(
+  butlerId: string,
+  calendar: Calendar,
+  settings: Settings,
+  now: Date,
+): FreeDate[] {
+  const today = kuwaitDate(now);
+  return Array.from({ length: settings.maxDaysAhead + 1 + MAX_WORK_DAYS_IN_A_ROW }, (_, index) => {
+    const date = addDays(today, index);
+    return {
+      date,
+      day: isFree(butlerId, "day", date, calendar, settings, now),
+      week: isFree(butlerId, "week", date, calendar, settings, now),
+    };
+  });
 }

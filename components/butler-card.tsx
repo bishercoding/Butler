@@ -1,6 +1,8 @@
+import Link from "next/link";
 import type { Dictionary } from "@/content/en";
 import type { Butler, Rating, Task } from "@/lib/data/types";
 import { fill, type Locale } from "@/lib/i18n";
+import { Portrait } from "./portrait";
 
 type Props = {
   butler: Butler;
@@ -8,24 +10,25 @@ type Props = {
   tasks: Task[];
   locale: Locale;
   t: Dictionary["butlers"];
+  /** Chosen dates to keep on the butler's page, such as "?date=2027-01-10". */
+  query?: string;
 };
 
-export function ButlerCard({ butler, rating, tasks, locale, t }: Props) {
+export function ButlerCard({ butler, rating, tasks, locale, t, query = "" }: Props) {
   const separator = locale === "ar" ? "، " : ", ";
   const languages = butler.languages.map((code) => t.languages[code]).join(separator);
 
   return (
-    <li className="flex flex-col rounded-3xl border border-forest/15 bg-white/50 p-6">
+    <li className="relative flex flex-col rounded-3xl border border-forest/15 bg-white/50 p-6 hover:border-forest">
       <div className="flex items-end gap-5">
-        {/* Stands in for the photo until there are real ones. */}
-        <span
-          aria-hidden="true"
-          className="flex h-24 w-20 shrink-0 items-center justify-center rounded-t-full rounded-b-xl bg-forest font-display text-4xl font-bold text-gold"
-        >
-          {butler.name[locale].charAt(0)}
-        </span>
+        <Portrait name={butler.name[locale]} className="h-24 w-20 text-4xl" />
         <div>
-          <h3 className="font-display text-2xl font-bold">{butler.name[locale]}</h3>
+          <h3 className="font-display text-2xl font-bold">
+            {/* The link covers the whole card. */}
+            <Link href={`/${locale}/butlers/${butler.id}${query}`} className="after:absolute after:inset-0 after:rounded-3xl">
+              {butler.name[locale]}
+            </Link>
+          </h3>
           <p className="text-forest-soft">{t.gender[butler.gender]}</p>
         </div>
       </div>

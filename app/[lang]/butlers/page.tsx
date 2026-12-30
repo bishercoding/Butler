@@ -56,6 +56,11 @@ async function Results({ lang, searchParams }: { lang: Locale } & Pick<Props, "s
   const closed = filters.date !== undefined && !isDateOpen(filters.date, settings, now);
   const found = closed ? [] : filterButlers(butlers, filters, calendar, settings, now);
 
+  // Keep the chosen dates when a butler's page is opened.
+  const query = new URLSearchParams();
+  if (filters.date) query.set("date", filters.date);
+  if (filters.type === "week") query.set("type", "week");
+
   const countText = !filters.date ? t.count : filters.type === "day" ? t.countDay : t.countWeek;
   const count = fill(countText, {
     count: found.length,
@@ -103,6 +108,7 @@ async function Results({ lang, searchParams }: { lang: Locale } & Pick<Props, "s
               tasks={tasks}
               locale={lang}
               t={t}
+              query={query.size > 0 ? `?${query}` : ""}
             />
           ))}
         </ul>

@@ -92,7 +92,7 @@ docs/              PRD and this plan
   - **Try it:** filter for a woman who speaks Arabic and is free on a date. Only matching butlers show.
   - **Commit:** `Add home page and butler list with filters`
 
-- [ ] **M4. Butler page**
+- [x] **M4. Butler page**
   - Photo, bio, skills, languages, experience, rating and reviews
   - Calendar of free dates, and a "Book" button
   - **Try it:** open a butler. Booked days and rest days cannot be chosen.
