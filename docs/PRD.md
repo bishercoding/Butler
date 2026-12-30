@@ -32,7 +32,7 @@ Items marked "(Default — see Open questions)" were not decided by the owner. T
 
 **Visitor**
 - See all butlers and open their pages
-- Filter by dates, male or female, language and skill
+- Filter by dates, male or female, and language
 - Read the prices, rules and reviews
 - Create an account
 
@@ -59,7 +59,7 @@ Items marked "(Default — see Open questions)" were not decided by the owner. T
 ### First version
 
 **Butler pages**
-- Photo, first name, short bio, male or female, languages, skills and years of experience
+- Photo, first name, short bio, male or female, languages, tasks and years of experience
 - Rating, reviews and a calendar of free dates
 - No surname, home address or personal phone number is shown
 
@@ -97,7 +97,8 @@ Items marked "(Default — see Open questions)" were not decided by the owner. T
 - No card or bank details are asked for or saved
 
 **Tasks**
-- The customer picks from: driving, grocery and other shopping, pick-up and delivery, home help, guest and event help, and government or office errands
+- **Every butler does every task.** The customer can choose as many as they need.
+- The customer picks from: driving, grocery and other shopping, pick-up and delivery, home help, guest and event help, government or office errands, and waiting in line, such as at a restaurant
 - "Something else" is a note to the team. It is not a promise that the task will be done.
 - Banned: anything illegal, alcohol or drugs, carrying large amounts of cash, medical care, looking after children alone, and dangerous work
 - The butler may refuse a banned or unsafe task
@@ -110,7 +111,8 @@ Items marked "(Default — see Open questions)" were not decided by the owner. T
 
 **Car**
 - The butler comes in a company car
-- Each butler who drives has a car and a valid licence. Butlers without these do not show the driving task.
+- Every butler must have a valid driving licence. The office checks it before adding a butler.
+- Every butler needs a company car on the days they work
 
 **Home safety**
 - Customers can choose a male or female butler
@@ -189,7 +191,7 @@ Items marked "(Default — see Open questions)" were not decided by the owner. T
 |---|---|
 | Customer | name, phone, language, ID status |
 | ID check | photos, status, reason, checked by, checked at |
-| Butler | name, photo, bio (both languages), gender, languages, skills, can drive, company phone, active |
+| Butler | name, photo, bio (both languages), gender, languages, company phone, active |
 | Car | plate number, butler, insurance end date |
 | Blocked date | butler, date, reason |
 | Booking | number, customer, butler, type, dates, start time, address, notes, status, price, payment status, saved rules |
