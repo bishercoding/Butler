@@ -18,8 +18,6 @@ export type Butler = {
   yearsOfExperience: number;
   /** Null until there is a real photo. */
   photo: string | null;
-  /** The WhatsApp number of the work phone, 8 digits. Null until there is one. */
-  companyPhone: string | null;
 };
 
 export type Review = {
@@ -52,6 +50,8 @@ export type Settings = {
   minHoursBeforeStart: number;
   freeCancelHours: number;
   holdMinutes: number;
+  /** While true, visitors can approve their own sample ID and skip time. */
+  demoMode: boolean;
   /** The office number for emergencies, 8 digits. Null until there is one. */
   officePhone: string | null;
 };
@@ -59,9 +59,9 @@ export type Settings = {
 export type Customer = { name: string; /** 8 digits, without +965. */ phone: string };
 
 export type IdStatus = "waiting" | "approved" | "rejected";
-export type IdCheck = { status: IdStatus };
+export type IdCheck = { status: IdStatus; reason: string | null };
 
-export type Account = { customer: Customer | null; signedIn: boolean; idCheck: IdCheck | null };
+export type Account = { customer: Customer | null; idCheck: IdCheck | null };
 
 export type Governorate = "capital" | "hawalli" | "farwaniya" | "ahmadi" | "jahra" | "mubarak";
 
@@ -87,17 +87,15 @@ export type BookingDraft = {
 };
 
 /** Dates kept for one customer while they check the summary. */
-export type Hold = {
-  butlerId: string;
-  type: BookingType;
-  start: IsoDate;
-  /** The browser tab in the demo. In Part 2, the customer. */
-  holder: string;
-  heldAt: number;
-  endsAt: number;
-};
+export type Hold = { id: string; butlerId: string; type: BookingType; start: IsoDate; endsAt: string };
+
+export type BookingStatus = "confirmed" | "needs-choice" | "cancelled" | "cancelled-late" | "held";
+
+/** Extra hours the office adds after a work day. */
+export type Overtime = { date: IsoDate; hours: number; priceFils: number };
 
 export type Booking = {
+  id: string;
   /** Shown to the customer, such as "BTL-204518". */
   number: string;
   customerName: string;
@@ -108,22 +106,18 @@ export type Booking = {
   time: string;
   taskIds: TaskId[];
   notes: string;
-  address: Address;
-  status: "confirmed";
-  payment: "not-collected";
+  address: Address | null;
+  status: BookingStatus;
+  payment: "not-collected" | "collected";
   /** The price and cancelling rule stay as they were when the booking was made. */
   priceFils: number;
   freeCancelHours: number;
-  bookedAt: number;
+  /** Empty after cancelling. A replacement has their own id on their days. */
+  days: BookingDay[];
+  overtime: Overtime[];
+  /** Set while the customer must choose what to do about an absent butler. */
+  absentFrom: IsoDate | null;
+  butlerPhone: string | null;
+  /** The customer's own review, if there is one. */
+  stars: number | null;
 };
-
-/** Extra hours the office adds after a work day. One entry per booking and day. */
-export type Overtime = {
-  bookingNumber: string;
-  date: IsoDate;
-  hours: number;
-  /** The price for all these hours, as it was when they were added. */
-  priceFils: number;
-};
-
-export type BookingState = { holds: Hold[]; bookings: Booking[]; overtime: Overtime[] };

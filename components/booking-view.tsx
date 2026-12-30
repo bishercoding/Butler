@@ -3,36 +3,41 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { BookingInfo } from "@/lib/booking-info";
-import { useAccount } from "@/lib/data/account";
-import { letGoOfDates, useBookings, useDemoNow } from "@/lib/data/bookings";
+import { letGoOfDates, useCustomer, useNow } from "@/lib/data/customer";
 import { saveDraft } from "@/lib/data/draft";
 import type { Booking } from "@/lib/data/types";
 import { fill, formatDate, formatHours } from "@/lib/format";
-import { bookingDays } from "@/lib/rules/booking";
+import { emptyDraft } from "@/lib/rules/draft";
 import { formatKwd } from "@/lib/rules/money";
-import { bookingPhase, canMessage, draftFromBooking, whatsAppLink } from "@/lib/rules/my-bookings";
-import { overtimeOf } from "@/lib/rules/office";
+import { bookingPhase, canMessage, draftFromBooking, whatsAppLink, workRanges } from "@/lib/rules/my-bookings";
+import { overtimeTotal } from "@/lib/rules/office";
+import { AbsenceChoices, CancelBooking, ReviewForm, SkipToEnd } from "./booking-actions";
 
 const mainButton =
   "inline-flex min-h-12 items-center justify-center rounded-full bg-forest px-7 font-medium text-cream hover:bg-forest-soft";
 
-/** The dates of a booking, such as "Sunday 10 January to Friday 15 January". */
-export function bookingDates({ butlerId, type, start }: Booking, { locale, t }: BookingInfo): string {
-  if (type === "day") return formatDate(start, locale);
-  const lastDay = bookingDays(butlerId, type, start).findLast((day) => day.kind === "work")!;
-  return `${formatDate(start, locale)} ${t.to} ${formatDate(lastDay.date, locale)}`;
+/** The work days of a booking, such as "Sunday 10 January to Friday 15 January". */
+export function bookingDates(booking: Booking, { locale, t }: BookingInfo): string {
+  return workRanges(booking)
+    .map(({ from, to }) => (from === to ? formatDate(from, locale) : `${formatDate(from, locale)} ${t.to} ${formatDate(to, locale)}`))
+    .join(locale === "ar" ? "، ثم " : ", then ");
 }
 
-type FactsProps = { booking: Booking; overtime: OvertimeEntries; info: BookingInfo };
-type OvertimeEntries = ReturnType<typeof overtimeOf>;
+/** The butler, and who takes over on other days. */
+function butlerNames({ butlerId, days }: Booking, info: BookingInfo): string {
+  const ids = new Set([butlerId, ...days.map((day) => day.butlerId)]);
+  return [...ids].map((id) => info.butlers[id]?.name).join(info.locale === "ar" ? " و" : " and ");
+}
+
 
 /** Everything about a booking, for the customer and the office. */
-export function BookingFacts({ booking, overtime, info }: FactsProps) {
+export function BookingFacts({ booking, info }: { booking: Booking; info: BookingInfo }) {
+  const overtime = overtimeTotal(booking);
   const { locale, t } = info;
-  const { area, block, street, building, governorate, directions } = booking.address;
+  const { area, block, street, building, governorate, directions } = booking.address ?? emptyDraft.address;
   const separator = locale === "ar" ? "، " : ", ";
   const rows = [
-    { name: t.butler, lines: [info.butlers[booking.butlerId].name] },
+    { name: t.butler, lines: [butlerNames(booking, info)] },
     { name: t.labels.dates, lines: [bookingDates(booking, info)] },
     { name: t.labels.hours, lines: [formatHours(booking.time, t.hours, locale)] },
     {
@@ -85,16 +90,14 @@ export function BookingFacts({ booking, overtime, info }: FactsProps) {
 export function BookingView({ info, justBooked = false }: { info: BookingInfo; justBooked?: boolean }) {
   const { locale, t } = info;
   const number = useSearchParams().get("booking");
-  const account = useAccount();
-  const state = useBookings();
-  const now = useDemoNow();
+  const customer = useCustomer();
+  const now = useNow();
   const router = useRouter();
-  if (!state || !account || now === undefined) return <p>{t.loading}</p>;
+  if (!customer || now === undefined) return <p>{t.loading}</p>;
+  if (customer.failed) return <p role="alert">{t.failed}</p>;
 
-  // Only show a booking to the customer who made it.
-  const booking = state.bookings.find(
-    (item) => item.number === number && account.signedIn && item.customerPhone === account.customer?.phone,
-  );
+  // The database only sends the customer's own bookings.
+  const booking = customer.bookings.find((item) => item.number === number);
   if (!booking) {
     return (
       <>
@@ -106,9 +109,9 @@ export function BookingView({ info, justBooked = false }: { info: BookingInfo; j
     );
   }
 
-  const butler = info.butlers[booking.butlerId];
+  const name = info.butlers[booking.butlerId]?.name ?? "";
   function bookAgain(old: Booking) {
-    letGoOfDates();
+    void letGoOfDates();
     saveDraft(draftFromBooking(old));
     router.push(`/${locale}/butlers/${old.butlerId}?type=${old.type}`);
   }
@@ -121,7 +124,7 @@ export function BookingView({ info, justBooked = false }: { info: BookingInfo; j
         </Link>
       )}
       <h1 className="mt-2 font-display text-4xl font-bold leading-tight sm:text-5xl">
-        {justBooked ? t.confirmed : fill(t.withButler, { name: butler.name })}
+        {justBooked ? t.confirmed : fill(t.withButler, { name })}
       </h1>
       <div className="mt-6 flex flex-wrap items-end justify-between gap-3 rounded-3xl bg-forest p-6 text-cream">
         <p>
@@ -133,18 +136,21 @@ export function BookingView({ info, justBooked = false }: { info: BookingInfo; j
         <p className="font-medium">{t.phase[bookingPhase(booking, now)]}</p>
       </div>
 
+      <AbsenceChoices booking={booking} info={info} now={now} />
+      <ReviewForm booking={booking} info={info} now={now} />
+
       {canMessage(booking, now) && (
         <section className="mt-4 rounded-3xl bg-sand p-6">
-          <h2 className="font-display text-2xl font-bold">{fill(t.talk, { name: butler.name })}</h2>
+          <h2 className="font-display text-2xl font-bold">{fill(t.talk, { name })}</h2>
           <a
-            href={whatsAppLink(butler.phone, fill(t.message, { name: butler.name, number: booking.number }))}
+            href={whatsAppLink(booking.butlerPhone, fill(t.message, { name, number: booking.number }))}
             target="_blank"
             rel="noopener noreferrer"
             className={`${mainButton} mt-4 w-full sm:w-auto`}
           >
             {t.whatsApp}
           </a>
-          {!butler.phone && <p className="mt-3 text-sm leading-6 text-forest-soft">{t.whatsAppDemo}</p>}
+          {!booking.butlerPhone && <p className="mt-3 text-sm leading-6 text-forest-soft">{t.whatsAppDemo}</p>}
           <h3 className="mt-5 font-semibold">{t.emergency}</h3>
           {info.officePhone ? (
             <a href={`tel:+965${info.officePhone}`} dir="ltr" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">
@@ -157,7 +163,7 @@ export function BookingView({ info, justBooked = false }: { info: BookingInfo; j
       )}
 
       <div className="mt-4">
-        <BookingFacts booking={booking} overtime={overtimeOf(state, booking.number)} info={info} />
+        <BookingFacts booking={booking} info={info} />
       </div>
       <p className="mt-4 rounded-xl border border-bronze/50 bg-gold/20 px-4 py-3 text-sm leading-6">{t.demo}</p>
 
@@ -170,9 +176,11 @@ export function BookingView({ info, justBooked = false }: { info: BookingInfo; j
           <button type="button" onClick={() => bookAgain(booking)} className={mainButton}>
             {t.again}
           </button>
-          <p className="mt-2 text-sm leading-6 text-forest-soft">{fill(t.againText, { name: butler.name })}</p>
+          <p className="mt-2 text-sm leading-6 text-forest-soft">{fill(t.againText, { name })}</p>
         </section>
       )}
+      <CancelBooking booking={booking} info={info} now={now} />
+      {!justBooked && bookingPhase(booking, now) !== "finished" && <SkipToEnd booking={booking} info={info} />}
     </>
   );
 }

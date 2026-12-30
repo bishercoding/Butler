@@ -165,7 +165,7 @@ docs/              PRD and this plan
   - **Try it:** open an office link without a login, and then as a customer. You are blocked both times.
   - **Commit:** `Add office login`
 
-- [ ] **M12. Shared bookings**
+- [x] **M12. Shared bookings**
   - Move holds, bookings, addresses and overtime to the database
   - The database itself refuses two bookings for one butler on one day
   - The server works out the price and never trusts the browser
@@ -185,20 +185,20 @@ docs/              PRD and this plan
 
 ### Phase G: When plans change
 
-- [ ] **M14. Cancelling**
+- [x] **M14. Cancelling**
   - Free until 24 hours before the start. After that, it is marked Cancelled late.
   - The rule is shown before the customer confirms
   - **Try it:** cancel a booking 25 hours before the start for free. Do it again at 23 hours. It is marked late.
   - **Commit:** `Add booking cancellation`
 
-- [ ] **M15. Absent butler**
+- [x] **M15. Absent butler**
   - Admin marks a butler absent on a booking
   - The customer chooses a replacement, new dates or a free cancellation
   - If a week has started, only the days left change
   - **Try it:** mark a butler absent on day 3 of a week. Choose a replacement. Days 1 and 2 keep the first butler.
   - **Commit:** `Add absent butler choices`
 
-- [ ] **M16. Reviews**
+- [x] **M16. Reviews**
   - Stars and a comment, within 14 days after the end
   - Admin can hide a review but not edit it
   - **Try it:** review a finished booking. Try to review it again. You are stopped.

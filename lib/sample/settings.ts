@@ -12,6 +12,7 @@ export const sampleSettings: Settings = {
   minHoursBeforeStart: 12,
   freeCancelHours: 24,
   holdMinutes: 15,
+  demoMode: true,
   // No made-up numbers here: they could belong to a real person.
   officePhone: null,
 };

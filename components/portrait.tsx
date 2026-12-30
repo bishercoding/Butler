@@ -1,5 +1,16 @@
-/** Stands in for a photo until there are real ones. */
-export function Portrait({ name, className }: { name: string; className: string }) {
+import Image from "next/image";
+
+type Props = { name: string; photo?: string | null; className: string };
+
+/** A butler's photo, or the first letter of the name until there is one. */
+export function Portrait({ name, photo, className }: Props) {
+  if (photo) {
+    return (
+      <span className={`relative block shrink-0 overflow-hidden rounded-t-full rounded-b-xl bg-forest ${className}`}>
+        <Image src={photo} alt="" fill sizes="160px" className="object-cover" />
+      </span>
+    );
+  }
   return (
     <span
       aria-hidden="true"

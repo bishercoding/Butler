@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Dictionary } from "@/content/en";
-import { useBookings, useDemoNow } from "@/lib/data/bookings";
+import { useNow } from "@/lib/data/customer";
+import type { BlockedDate, Booking } from "@/lib/data/types";
 import { formatDate, formatShortDate } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
-import type { Calendar } from "@/lib/rules/booking";
 import { addDays, kuwaitDate } from "@/lib/rules/dates";
 import { type CalendarCell, calendarRow } from "@/lib/rules/office";
 
@@ -19,22 +19,20 @@ const cellStyle: Record<CalendarCell["kind"], string> = {
   held: "bg-gold",
   rest: "border-2 border-dashed border-bronze/60",
   away: "bg-forest/15",
-  sample: "bg-forest/70 text-cream",
 };
 
 type Props = {
   locale: Locale;
   butlers: { id: string; name: string }[];
-  /** Made-up bookings and days away that fill the demo calendar. */
-  sample: Calendar;
+  bookings: Booking[];
+  daysOff: BlockedDate[];
   t: Dictionary["admin"];
 };
 
-export function OfficeCalendar({ locale, butlers, sample, t }: Props) {
-  const state = useBookings();
-  const now = useDemoNow();
+export function OfficeCalendar({ locale, butlers, bookings, daysOff, t }: Props) {
+  const now = useNow();
   const [shift, setShift] = useState(0);
-  if (!state || now === undefined) return <p>{t.loading}</p>;
+  if (now === undefined) return <p>{t.loading}</p>;
 
   const today = kuwaitDate(new Date(now));
   const dates = Array.from({ length: DAYS_SHOWN }, (_, index) => addDays(today, shift + index));
@@ -86,7 +84,7 @@ export function OfficeCalendar({ locale, butlers, sample, t }: Props) {
                 <th scope="row" className="sticky start-0 z-1 bg-cream pe-3 text-start text-base font-semibold">
                   {butler.name}
                 </th>
-                {calendarRow(butler.id, dates, state, sample, now).map((cell, index) => {
+                {calendarRow(butler.id, dates, bookings, daysOff).map((cell, index) => {
                   const style = `flex h-11 items-center justify-center rounded-lg px-1 whitespace-nowrap ${cellStyle[cell.kind]}`;
                   const label = t.calendar.kinds[cell.kind];
                   return (
@@ -110,7 +108,6 @@ export function OfficeCalendar({ locale, butlers, sample, t }: Props) {
           </tbody>
         </table>
       </div>
-      <p className="mt-4 text-sm leading-6 text-forest-soft">{t.calendar.sampleNote}</p>
     </>
   );
 }

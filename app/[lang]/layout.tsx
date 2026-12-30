@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { El_Messiri, IBM_Plex_Sans_Arabic } from "next/font/google";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DemoControls } from "@/components/demo-controls";
 import { Logo } from "@/components/logo";
@@ -61,6 +62,13 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
             <Logo name={t.name} />
             <p className="text-forest-soft">{t.footer}</p>
+            <nav aria-label={t.info.help} className="flex gap-6">
+              {(["help", "rules", "privacy"] as const).map((page) => (
+                <Link key={page} href={`/${lang}/${page}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
+                  {t.info[page]}
+                </Link>
+              ))}
+            </nav>
           </div>
         </footer>
         <DemoControls locale={lang} t={t.demoControls} />

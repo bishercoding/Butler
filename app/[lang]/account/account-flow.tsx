@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type FormEvent, type ReactNode, useState } from "react";
 import type { Dictionary } from "@/content/en";
-import { sendSampleId, signIn, signOut, signUp, useAccount } from "@/lib/data/account";
+import { sendSampleId, signOut, signUp, useCustomer } from "@/lib/data/customer";
 import type { Account } from "@/lib/data/types";
 import type { Locale } from "@/lib/i18n";
 import {
@@ -24,14 +24,15 @@ const mainButton =
 const linkButton = "min-h-11 font-medium underline underline-offset-4";
 
 export function AccountFlow({ locale, t }: { locale: Locale; t: Text }) {
-  const account = useAccount();
+  const customer = useCustomer();
   // Set when someone came here from a booking, so they can go back to it.
   const query = useSearchParams().toString();
   const bookingHref = query ? `/${locale}/book?${query}` : null;
 
-  if (!account) return <p>{t.loading}</p>;
-  if (!account.customer || !account.signedIn) return <SignUp t={t} />;
-  return <Profile account={account} locale={locale} t={t} bookingHref={bookingHref} />;
+  if (!customer) return <p>{t.loading}</p>;
+  if (customer.failed) return <p role="alert">{t.failed}</p>;
+  if (!customer.account.customer) return <SignUp locale={locale} t={t} />;
+  return <Profile account={customer.account} locale={locale} t={t} bookingHref={bookingHref} />;
 }
 
 function newCode(): string {
@@ -39,11 +40,12 @@ function newCode(): string {
   return String(random % 10 ** CODE_LENGTH).padStart(CODE_LENGTH, "0");
 }
 
-function SignUp({ t }: { t: Text }) {
+function SignUp({ locale, t }: { locale: Locale; t: Text }) {
   const [step, setStep] = useState<"phone" | "code" | "details">("phone");
   const [phone, setPhone] = useState("");
   const [sent, setSent] = useState<SentCode | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   function sendCode() {
     setSent({ code: newCode(), sentAt: Date.now(), wrongTries: 0 });
@@ -69,16 +71,20 @@ function SignUp({ t }: { t: Text }) {
       return setError({ wrong: t.code.wrong, expired: t.code.expired, "too-many-tries": t.code.tooMany }[result]);
     }
     setError(null);
-    if (!signIn(phone)) setStep("details");
+    setStep("details");
   }
 
-  function submitDetails(event: FormEvent<HTMLFormElement>) {
+  async function submitDetails(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const name = String(data.get("name")).trim();
     if (!name) return setError(t.details.nameMissing);
     if (!data.get("adult")) return setError(t.details.adultMissing);
-    signUp({ name, phone });
+    setSaving(true);
+    if (!(await signUp({ name, phone }, locale))) {
+      setSaving(false);
+      setError(t.details.failed);
+    }
   }
 
   if (step === "phone") {
@@ -183,7 +189,9 @@ function SignUp({ t }: { t: Text }) {
         {t.details.adult}
       </label>
       <ErrorText>{error}</ErrorText>
-      <button className={`${mainButton} mt-6`}>{t.details.action}</button>
+      <button disabled={saving} className={`${mainButton} mt-6 disabled:opacity-60`}>
+        {t.details.action}
+      </button>
     </form>
   );
 }
@@ -204,7 +212,7 @@ function Profile({ account, locale, t, bookingHref }: ProfileProps) {
 
       <section className="mt-8 rounded-3xl bg-sand p-6" aria-live="polite">
         <h2 className="font-display text-2xl font-bold">{t.id[status].title}</h2>
-        <p className="mt-2 leading-7">{t.id[status].text}</p>
+        <p className="mt-2 leading-7">{(status === "rejected" && idCheck?.reason) || t.id[status].text}</p>
         {canSend && (
           <>
             <div className="mt-5 grid grid-cols-2 gap-3">
@@ -233,6 +241,7 @@ function Profile({ account, locale, t, bookingHref }: ProfileProps) {
           {t.signOut}
         </button>
       </div>
+      <p className="mt-2 text-sm leading-6 text-forest-soft">{t.signOutNote}</p>
     </div>
   );
 }

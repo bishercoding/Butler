@@ -2,45 +2,66 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useAccount } from "@/lib/data/account";
-import { confirmBooking, holdDates, useBookings, useDemoNow, useHolder } from "@/lib/data/bookings";
+import { confirmBooking, holdDates, useCustomer, useNow } from "@/lib/data/customer";
 import { saveDraft } from "@/lib/data/draft";
 import type { BookingDraft } from "@/lib/data/types";
 import { fill } from "@/lib/format";
 import { emptyDraft } from "@/lib/rules/draft";
-import { findHold } from "@/lib/rules/hold";
 import type { BookingFormProps } from "./booking-form";
 
 type Props = BookingFormProps & { draft: BookingDraft; goTo: (step: number) => void };
+
+const DATES_GONE = ["taken", "butler-away", "too-many-days", "too-soon"];
 
 export function Summary(props: Props) {
   const { dates, office, draft, goTo, locale, days, times, tasks } = props;
   const t = props.t.done;
   const router = useRouter();
-  const customer = useAccount()?.customer;
-  const state = useBookings();
-  const holder = useHolder();
-  const now = useDemoNow();
+  const customer = useCustomer();
+  const now = useNow();
   const [confirming, setConfirming] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  // After a hold has ended, the customer must ask for the dates again.
+  const [hadHold, setHadHold] = useState(false);
 
-  const hold = state && holder ? findHold(state, holder, dates) : undefined;
-  const request = { ...dates, time: draft.time };
-  const askForHold = () => holdDates(request, office);
+  const mine = customer?.hold;
+  const hold =
+    mine && mine.butlerId === dates.butlerId && mine.type === dates.type && mine.start === dates.start ? mine : undefined;
 
-  // Hold the dates when the summary opens. After a hold ends, the customer
-  // must ask again. If someone else has the dates, TakenCheck says so.
-  const needsHold = state !== undefined && !hold;
+  async function askForHold() {
+    setProblem(null);
+    const answer = await holdDates(dates, draft.time);
+    if (answer.ok) setHadHold(true);
+    else setProblem(answer.reason ?? "failed");
+  }
+
+  const needsHold = customer !== undefined && !hold && !hadHold;
   useEffect(() => {
-    if (needsHold) askForHold();
+    // The state is set after the database answers, not during this effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (needsHold) void askForHold();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a hold is missing
   }, [needsHold]);
 
-  if (!hold || now === undefined) return <p className="mt-4">{t.holding}</p>;
-
-  if (hold.endsAt <= now) {
+  if (problem) {
+    if (DATES_GONE.includes(problem)) return <div role="alert">{props.taken}</div>;
     return (
       <div role="alert" className="mt-5 rounded-3xl bg-sand p-6">
-        <h3 className="text-lg font-semibold">{t.ended}</h3>
+        <p className="leading-7">{problem === "too-many-bookings" ? t.tooMany : t.failed}</p>
+        <button type="button" onClick={askForHold} className="mt-4 min-h-11 font-medium underline underline-offset-4">
+          {t.tryAgain}
+        </button>
+      </div>
+    );
+  }
+
+  const endsAt = hold ? new Date(hold.endsAt).getTime() : 0;
+  if (now === undefined || (!hold && !hadHold)) return <p className="mt-4">{t.holding}</p>;
+
+  if (!hold || endsAt <= now) {
+    return (
+      <div role="alert" className="mt-5 rounded-3xl bg-sand p-6">
+        <h3 className="text-lg font-semibold">{fill(t.ended, { minutes: office.settings.holdMinutes })}</h3>
         <p className="mt-2 leading-7">{t.endedText}</p>
         <button
           type="button"
@@ -53,30 +74,25 @@ export function Summary(props: Props) {
     );
   }
 
-  async function confirm() {
-    if (!customer) return;
+  async function confirm(holdId: string) {
     setConfirming(true);
-    const { time, taskIds, notes, address } = draft;
-    const number = await confirmBooking(
-      { ...dates, customerName: customer.name, customerPhone: customer.phone, time, taskIds, notes: notes.trim(), address },
-      office,
-    );
-    if (!number) return setConfirming(false);
-    router.replace(`/${locale}/book/confirmed?booking=${number}`);
+    const answer = await confirmBooking(holdId, draft);
+    if (!answer.ok) {
+      setConfirming(false);
+      if (answer.reason !== "hold-ended") setProblem("failed");
+      return;
+    }
+    router.replace(`/${locale}/book/confirmed?booking=${answer.number}`);
     // Keep only the address for the next booking.
-    saveDraft({ ...emptyDraft, address });
+    saveDraft({ ...emptyDraft, address: draft.address });
   }
 
-  const secondsLeft = Math.floor((hold.endsAt - now) / 1000);
+  const secondsLeft = Math.floor((endsAt - now) / 1000);
   const timeLeft = `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}`;
   const restDay = days.find((day) => day.kind === "rest");
   const { address } = draft;
   const rows = [
-    {
-      name: t.dates,
-      lines: [props.datesLabel, restDay && fill(t.restDay, { date: restDay.label })],
-      step: null,
-    },
+    { name: t.dates, lines: [props.datesLabel, restDay && fill(t.restDay, { date: restDay.label })], step: null },
     { name: t.hours, lines: [times.find((time) => time.value === draft.time)?.label], step: 0 },
     {
       name: t.tasks,
@@ -148,7 +164,7 @@ export function Summary(props: Props) {
         <p className="mt-1 leading-7">{t.paymentText}</p>
         <button
           type="button"
-          onClick={confirm}
+          onClick={() => confirm(hold.id)}
           disabled={confirming}
           className="mt-5 min-h-13 w-full rounded-full bg-forest px-7 text-lg font-medium text-cream hover:bg-forest-soft disabled:opacity-60"
         >

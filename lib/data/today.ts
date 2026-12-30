@@ -1,28 +1,25 @@
 import "server-only";
 import { io } from "next/cache";
-import { cookies } from "next/headers";
 import type { Calendar } from "../rules/booking";
 import { kuwaitDate } from "../rules/dates";
-import { CLOCK_COOKIE, parseClockOffset } from "./demo-clock";
-import { DAYS_COOKIE, decodeDays } from "./demo-days";
-import { getCalendar } from "./index";
+import { getDaysOff } from "./index";
+import { publicDatabase } from "./supabase";
 
-type Today = {
-  /** Follows the Demo controls. */
-  now: Date;
-  /** The sample calendar, without this visitor's own demo bookings. */
-  officeCalendar: Calendar;
-  /** The sample calendar together with this visitor's demo holds and bookings. */
-  calendar: Calendar;
-};
-
-/** The time and the busy days for this visitor. Use inside <Suspense>. */
-export async function getToday(): Promise<Today> {
-  const jar = await cookies();
+/** The time and everyone's busy days right now. Use inside <Suspense>. */
+export async function getToday(): Promise<{ now: Date; calendar: Calendar }> {
   await io();
-  const realNow = new Date();
-  const now = new Date(realNow.getTime() + parseClockOffset(jar.get(CLOCK_COOKIE)?.value));
-  const officeCalendar = await getCalendar(kuwaitDate(realNow));
-  const demoDays = decodeDays(jar.get(DAYS_COOKIE)?.value, now.getTime());
-  return { now, officeCalendar, calendar: { ...officeCalendar, days: [...officeCalendar.days, ...demoDays] } };
+  const now = new Date();
+  const [blocked, busy] = await Promise.all([getDaysOff(kuwaitDate(now)), publicDatabase.rpc("busy_days")]);
+  if (busy.error) throw new Error(`Could not load busy days: ${busy.error.message}`);
+  return {
+    now,
+    calendar: {
+      blocked,
+      days: busy.data.map((day) => ({
+        butlerId: day.butler_id,
+        date: day.date,
+        kind: day.kind === "rest" ? "rest" : "work",
+      })),
+    },
+  };
 }

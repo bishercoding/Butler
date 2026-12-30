@@ -1,12 +1,10 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import type { Calendar } from "../rules/booking";
 import { addDays } from "../rules/dates";
 import { averageRatings } from "../rules/reviews";
 import { languageCodes, taskIds } from "../rules/search";
-import { sampleBookingDays } from "../sample/calendar";
-import { publicDatabase } from "./supabase";
-import type { Butler, IsoDate, Rating, Review, Settings, Task } from "./types";
+import { photoUrl, publicDatabase } from "./supabase";
+import type { BlockedDate, Butler, IsoDate, Rating, Review, Settings, Task } from "./types";
 
 // The only place pages get public data from. The answers are kept for about a
 // minute, so pages stay fast and changes in the database still show soon.
@@ -46,9 +44,7 @@ export async function getButlers(): Promise<Butler[]> {
     languages: languageCodes.filter((code) => row.languages.includes(code)),
     taskIds: taskIds.filter((id) => row.butler_tasks.some((item) => item.task_id === id)),
     yearsOfExperience: row.years_of_experience,
-    photo: row.photo_path,
-    // Private. It will come with a confirmed booking.
-    companyPhone: null,
+    photo: row.photo_path && photoUrl(row.photo_path),
   }));
 }
 
@@ -112,23 +108,18 @@ export async function getSettings(): Promise<Settings> {
     minHoursBeforeStart: row.min_hours_before_start,
     freeCancelHours: row.free_cancel_hours,
     holdMinutes: row.hold_minutes,
+    demoMode: row.demo_mode,
     officePhone: row.office_phone,
   };
 }
 
-/**
- * Busy days for all butlers. `today` is the real date in Kuwait. Days off come
- * from the database. The bookings are still samples, until bookings are shared.
- */
-export async function getCalendar(today: IsoDate): Promise<Calendar> {
+/** Days off for all butlers, from a month ago. `today` is the date in Kuwait. */
+export async function getDaysOff(today: IsoDate): Promise<BlockedDate[]> {
   "use cache";
   keepForAMinute();
   const rows = rowsOf(
     await publicDatabase.from("blocked_dates").select("butler_id, date").gte("date", addDays(today, -31)),
     "days off",
   );
-  return {
-    days: sampleBookingDays(today),
-    blocked: rows.map((row) => ({ butlerId: row.butler_id, date: row.date })),
-  };
+  return rows.map((row) => ({ butlerId: row.butler_id, date: row.date }));
 }

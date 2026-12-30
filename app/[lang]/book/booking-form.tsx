@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/content/en";
 import { saveDraft, useDraft } from "@/lib/data/draft";
-import { letGoOfDates } from "@/lib/data/bookings";
+import { letGoOfDates } from "@/lib/data/customer";
 import type { Address, BookingDraft, BookingType, Settings, TaskId } from "@/lib/data/types";
 import { fill } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
@@ -33,6 +33,8 @@ export type BookingFormProps = {
   locale: Locale;
   butlerName: string;
   changeHref: string;
+  /** Shown when someone else has these dates. */
+  taken: ReactNode;
   days: { date: string; kind: "work" | "rest"; label: string }[];
   times: { value: string; label: string; free: boolean }[];
   tasks: { id: TaskId; name: string }[];
@@ -219,7 +221,7 @@ function WhenStep({ draft, change, missing, days, times, changeHref, t }: StepPr
           </ol>
         </>
       )}
-      <Link href={changeHref} onClick={letGoOfDates} className="mt-4 inline-flex min-h-11 items-center font-medium underline underline-offset-4">
+      <Link href={changeHref} onClick={() => void letGoOfDates()} className="mt-4 inline-flex min-h-11 items-center font-medium underline underline-offset-4">
         {t.when.changeDates}
       </Link>
     </>

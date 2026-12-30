@@ -4,20 +4,19 @@ import Link from "next/link";
 import { bookingDates } from "@/components/booking-view";
 import { Portrait } from "@/components/portrait";
 import type { BookingInfo } from "@/lib/booking-info";
-import { useAccount } from "@/lib/data/account";
-import { useBookings, useDemoNow } from "@/lib/data/bookings";
+import { useCustomer, useNow } from "@/lib/data/customer";
 import { formatHours } from "@/lib/format";
 import { bookingPhase, sortBookings } from "@/lib/rules/my-bookings";
 
 export function BookingList({ info }: { info: BookingInfo }) {
   const { locale, t } = info;
-  const account = useAccount();
-  const state = useBookings();
-  const now = useDemoNow();
-  if (!account || !state || now === undefined) return <p className="mt-8">{t.loading}</p>;
+  const customer = useCustomer();
+  const now = useNow();
+  if (!customer || now === undefined) return <p className="mt-8">{t.loading}</p>;
 
-  if (!account.signedIn) return <Empty text={t.signIn} href={`/${locale}/account`} action={t.signInAction} />;
-  const own = state.bookings.filter((booking) => booking.customerPhone === account.customer?.phone);
+  if (customer.failed) return <p role="alert" className="mt-8">{t.failed}</p>;
+  if (!customer.account.customer) return <Empty text={t.signIn} href={`/${locale}/account`} action={t.signInAction} />;
+  const own = customer.bookings;
   if (own.length === 0) return <Empty text={t.none} href={`/${locale}/butlers`} action={t.browse} />;
 
   const { coming, past } = sortBookings(own, now);
@@ -32,7 +31,7 @@ export function BookingList({ info }: { info: BookingInfo }) {
       {bookings.length === 0 && <p className="mt-3 text-forest-soft">{empty}</p>}
       <ul className="mt-4 grid gap-3">
         {bookings.map((booking) => {
-          const { name } = info.butlers[booking.butlerId];
+          const name = info.butlers[booking.butlerId]?.name ?? "";
           return (
             <li key={booking.number}>
               <Link

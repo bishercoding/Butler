@@ -47,7 +47,7 @@ async function Booking({ lang, searchParams }: { lang: Locale } & Pick<Props, "s
   const butler = typeof params.butler === "string" ? await getButler(params.butler) : null;
   if (!butler || !date) return <NotFree href={`/${lang}/butlers`} t={t} />;
 
-  const [{ now, officeCalendar, calendar }, settings, allTasks, butlers] = await Promise.all([
+  const [{ now, calendar }, settings, allTasks, butlers] = await Promise.all([
     getToday(),
     getSettings(),
     getTasks(),
@@ -57,8 +57,9 @@ async function Booking({ lang, searchParams }: { lang: Locale } & Pick<Props, "s
   const query = new URLSearchParams({ butler: butler.id, date, type }).toString();
   const changeHref = `/${lang}/butlers/${butler.id}?date=${date}&type=${type}`;
 
-  // The address can be edited or old, so check the dates again. Demo bookings
-  // are checked in the browser, which knows whose they are.
+  // The address can be edited or old, so check the dates again. Bookings are
+  // checked in the browser, which knows if they are the customer's own.
+  const officeCalendar = { days: [], blocked: calendar.blocked };
   if (!isFree(butler.id, type, date, officeCalendar, settings, now)) return <NotFree href={changeHref} t={t} />;
 
   const days = bookingDays(butler.id, type, date).map(({ date, kind }) => ({
@@ -74,19 +75,39 @@ async function Booking({ lang, searchParams }: { lang: Locale } & Pick<Props, "s
     label: formatHours(time, t.form.when.hours, lang),
     free: checkAvailability({ butlerId: butler.id, type, start: date, time }, officeCalendar, settings, now).ok,
   }));
-  const own = <T extends { butlerId: string }>(items: T[]) => items.filter((item) => item.butlerId === butler.id);
-  const office = {
-    calendar: { days: own(officeCalendar.days), blocked: own(officeCalendar.blocked) },
-    settings,
-  };
+  const office = { calendar: officeCalendar, settings };
   const others = butlers
     .filter((other) => other.id !== butler.id && isFree(other.id, type, date, calendar, settings, now))
     .slice(0, 3);
 
+  const taken = (
+    <section className="mt-6 rounded-3xl bg-sand p-6">
+      <h2 className="font-display text-2xl font-bold">{t.taken.title}</h2>
+      <p className="mt-2 leading-7">{fill(t.taken.text, { name })}</p>
+      <p className="mt-6 font-semibold">{others.length > 0 ? t.taken.others : t.taken.none}</p>
+      <ul className="mt-2 divide-y divide-forest/15">
+        {others.map((other) => (
+          <li key={other.id}>
+            <Link
+              href={`/${lang}/butlers/${other.id}?date=${date}&type=${type}`}
+              className="flex min-h-16 items-center gap-4 py-2 hover:underline"
+            >
+              <Portrait name={other.name[lang]} photo={other.photo} className="h-12 w-10 text-xl" />
+              <span className="font-medium">{other.name[lang]}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link href={changeHref} className={`${mainLink} mt-5`}>
+        {t.taken.changeDates}
+      </Link>
+    </section>
+  );
+
   return (
     <>
       <div className="flex items-center gap-5 rounded-3xl border border-forest/15 bg-white/50 p-5">
-        <Portrait name={name} className="h-24 w-20 text-4xl" />
+        <Portrait name={name} photo={butler.photo} className="h-24 w-20 text-4xl" />
         <div>
           <h2 className="font-display text-2xl font-bold">{name}</h2>
           <p>{dates}</p>
@@ -104,30 +125,7 @@ async function Booking({ lang, searchParams }: { lang: Locale } & Pick<Props, "s
           office={office}
           bookingHref={`/${lang}/bookings/details`}
           t={t}
-          taken={
-            <section className="mt-6 rounded-3xl bg-sand p-6">
-              <h2 className="font-display text-2xl font-bold">{t.taken.title}</h2>
-              <p className="mt-2 leading-7">{fill(t.taken.text, { name })}</p>
-              <p className="mt-6 font-semibold">{others.length > 0 ? t.taken.others : t.taken.none}</p>
-              <ul className="mt-2 divide-y divide-forest/15">
-                {others.map((other) => (
-                  <li key={other.id}>
-                    <Link
-                      href={`/${lang}/butlers/${other.id}?date=${date}&type=${type}`}
-                      className="flex min-h-16 items-center gap-4 py-2 hover:underline"
-                    >
-                      <Portrait name={other.name[lang]} className="h-12 w-10 text-xl" />
-                      <span className="font-medium">{other.name[lang]}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <Link href={changeHref} className={`${mainLink} mt-5`}>
-                {t.taken.changeDates}
-              </Link>
-              <p className="mt-5 text-sm leading-6 text-forest-soft">{t.taken.demo}</p>
-            </section>
-          }
+          taken={taken}
         >
           <BookingForm
             // The rules must be accepted again for another butler or other dates.
@@ -139,6 +137,7 @@ async function Booking({ lang, searchParams }: { lang: Locale } & Pick<Props, "s
             locale={lang}
             butlerName={name}
             changeHref={changeHref}
+            taken={taken}
             days={days}
             times={times}
             tasks={allTasks

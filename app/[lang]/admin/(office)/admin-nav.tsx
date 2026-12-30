@@ -12,16 +12,20 @@ export function AdminNav({ locale, t }: { locale: Locale; t: Dictionary["admin"]
     { href: base, label: t.today, current: pathname === base },
     { href: `${base}/bookings`, label: t.bookings, current: pathname.startsWith(`${base}/bookings`) },
     { href: `${base}/calendar`, label: t.calendar, current: pathname === `${base}/calendar` },
+    { href: `${base}/butlers`, label: t.butlers, current: pathname.startsWith(`${base}/butlers`) },
+    { href: `${base}/ids`, label: t.ids, current: pathname === `${base}/ids` },
+    { href: `${base}/reviews`, label: t.reviews, current: pathname === `${base}/reviews` },
+    { href: `${base}/settings`, label: t.settings, current: pathname === `${base}/settings` },
   ];
 
   return (
-    <nav aria-label={t.label} className="mt-5 flex gap-1 border-b border-forest/20">
+    <nav aria-label={t.label} className="mt-5 flex overflow-x-auto border-b border-forest/20">
       {links.map(({ href, label, current }) => (
         <Link
           key={href}
           href={href}
           aria-current={current ? "page" : undefined}
-          className="-mb-px inline-flex min-h-12 items-center border-b-3 border-transparent px-4 font-medium hover:bg-sand aria-[current=page]:border-forest"
+          className="inline-flex shrink-0 min-h-12 items-center border-b-3 border-transparent px-4 font-medium hover:bg-sand aria-[current=page]:border-forest"
         >
           {label}
         </Link>

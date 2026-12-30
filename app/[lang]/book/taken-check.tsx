@@ -1,38 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import type { Dictionary } from "@/content/en";
-import { useAccount } from "@/lib/data/account";
-import { useBookings, useDemoNow, useHolder } from "@/lib/data/bookings";
+import { getBusyDays, useCustomer, useNow } from "@/lib/data/customer";
+import type { BookingDay } from "@/lib/data/types";
 import { fill } from "@/lib/format";
-import { calendarFor, findHold } from "@/lib/rules/hold";
+import { bookingDays } from "@/lib/rules/booking";
 import { isFree } from "@/lib/rules/search";
 import type { BookingFormProps } from "./booking-form";
 
-type Props = Pick<BookingFormProps, "dates" | "office"> & {
+const CHECK_EVERY_MS = 15_000;
+
+type Props = Pick<BookingFormProps, "dates" | "office" | "taken"> & {
   bookingHref: string;
-  /** Shown when someone else has these dates. */
-  taken: ReactNode;
   t: Dictionary["book"];
   children: ReactNode;
 };
 
-/** Shows the form only while nobody else has these dates. */
+/** Shows the form only while nobody else has these dates. The database checks again later. */
 export function TakenCheck({ dates, office, bookingHref, taken, t, children }: Props) {
-  const account = useAccount();
-  const state = useBookings();
-  const holder = useHolder();
-  const now = useDemoNow();
-  if (!state || !holder || now === undefined) return <p className="mt-8">{t.loading}</p>;
+  const customer = useCustomer();
+  const now = useNow();
+  const [busy, setBusy] = useState<BookingDay[]>();
+
+  useEffect(() => {
+    let active = true;
+    const check = async () => {
+      const days = await getBusyDays();
+      if (active && days) setBusy(days);
+    };
+    void check();
+    const timer = setInterval(check, CHECK_EVERY_MS);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
+
+  if (!customer || now === undefined || !busy) return <p className="mt-8">{t.loading}</p>;
 
   const { butlerId, type, start } = dates;
-  const booked = state.bookings.find(
-    (booking) =>
-      booking.butlerId === butlerId &&
-      booking.type === type &&
-      booking.start === start &&
-      booking.customerPhone === account?.customer?.phone,
+  const booked = customer.bookings.find(
+    (item) => item.butlerId === butlerId && item.type === type && item.start === start && item.days.length > 0,
   );
   if (booked) {
     return (
@@ -49,12 +59,12 @@ export function TakenCheck({ dates, office, bookingHref, taken, t, children }: P
     );
   }
 
-  // The 12-hour rule counts from the moment a hold began.
-  const hold = findHold(state, holder, dates);
-  const checkedAt = hold && hold.endsAt > now ? hold.heldAt : now;
-  const calendar = calendarFor(holder, state, office.calendar, now);
-  if (!isFree(butlerId, type, start, calendar, office.settings, new Date(checkedAt))) {
-    return <div role="alert">{taken}</div>;
-  }
+  const { hold } = customer;
+  if (hold?.butlerId === butlerId && hold.type === type && hold.start === start) return children;
+
+  // A hold on other dates ends when these dates are held, so it does not count.
+  const own = new Set(hold ? bookingDays(hold.butlerId, hold.type, hold.start).map((day) => day.butlerId + day.date) : []);
+  const calendar = { ...office.calendar, days: busy.filter((day) => !own.has(day.butlerId + day.date)) };
+  if (!isFree(butlerId, type, start, calendar, office.settings, new Date(now))) return <div role="alert">{taken}</div>;
   return children;
 }

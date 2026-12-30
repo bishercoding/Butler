@@ -1,16 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { sampleButlers as butlers } from "../sample/butlers.ts";
-import { sampleBlockedDates, sampleBookingDays } from "../sample/calendar.ts";
 import { sampleReviews } from "../sample/reviews.ts";
 import { sampleSettings as settings } from "../sample/settings.ts";
+import { bookingDays } from "./booking.ts";
 import { addDays, kuwaitDate, kuwaitMoment } from "./dates.ts";
 import { averageRatings } from "./reviews.ts";
 import { filterButlers, isDateOpen, listFreeDates, parseFilters, type ButlerFilters } from "./search.ts";
 
 const now = kuwaitMoment("2027-01-01", "10:00");
 const today = kuwaitDate(now);
-const calendar = { days: sampleBookingDays(today), blocked: sampleBlockedDates(today) };
+const book = (butlerId: string, type: "day" | "week", inDays: number) => bookingDays(butlerId, type, addDays(today, inDays));
+const calendar = {
+  days: [...book("yousef", "week", 9), ...book("mariam", "day", 3), ...book("khaled", "week", 4)],
+  blocked: [{ butlerId: "noura", date: addDays(today, 5) }],
+};
 
 const find = (filters: Partial<ButlerFilters>) =>
   filterButlers(butlers, { type: "day", ...filters }, calendar, settings, now).map((butler) => butler.id);

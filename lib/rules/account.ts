@@ -32,8 +32,8 @@ export function checkCode(sent: SentCode, typed: string, now: number): CodeResul
 export type BookingStop = "sign-in" | "send-id" | "id-waiting" | "id-rejected";
 
 /** Why this person cannot book yet, or null if they can. */
-export function bookingStop({ customer, signedIn, idCheck }: Account): BookingStop | null {
-  if (!customer || !signedIn) return "sign-in";
+export function bookingStop({ customer, idCheck }: Account): BookingStop | null {
+  if (!customer) return "sign-in";
   if (!idCheck) return "send-id";
   if (idCheck.status === "waiting") return "id-waiting";
   if (idCheck.status === "rejected") return "id-rejected";

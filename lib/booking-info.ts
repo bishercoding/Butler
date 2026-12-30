@@ -10,8 +10,9 @@ export async function getBookingInfo(locale: Locale) {
   return {
     locale,
     butlers: Object.fromEntries(
-      butlers.map(({ id, name, companyPhone }) => [id, { name: name[locale], phone: companyPhone }]),
-    ),
+      butlers.map(({ id, name }) => [id, { name: name[locale] }]),
+    ) as Partial<Record<string, { name: string }>>,
+    demoMode: settings.demoMode,
     tasks: Object.fromEntries(tasks.map(({ id, name }) => [id, name[locale]])) as Record<TaskId, string>,
     officePhone: settings.officePhone,
     settings,

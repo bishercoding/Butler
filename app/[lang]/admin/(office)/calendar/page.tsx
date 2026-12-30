@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getButlers } from "@/lib/data";
 import { getToday } from "@/lib/data/today";
-import { requireStaff } from "@/lib/data/office";
+import { getOfficeBookings } from "@/lib/data/office";
 import { getDictionary, hasLocale, type Locale } from "@/lib/i18n";
 import { OfficeCalendar } from "./office-calendar";
 
@@ -28,13 +28,14 @@ export default async function AdminCalendarPage({ params }: Props) {
 }
 
 async function Calendar({ lang }: { lang: Locale }) {
-  await requireStaff(lang);
-  const [{ officeCalendar }, butlers] = await Promise.all([getToday(), getButlers()]);
+  const bookings = await getOfficeBookings(lang);
+  const [{ calendar }, butlers] = await Promise.all([getToday(), getButlers()]);
   return (
     <OfficeCalendar
       locale={lang}
       butlers={butlers.map(({ id, name }) => ({ id, name: name[lang] }))}
-      sample={officeCalendar}
+      bookings={bookings}
+      daysOff={calendar.blocked}
       t={getDictionary(lang).admin}
     />
   );

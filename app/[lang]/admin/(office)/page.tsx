@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getBookingInfo } from "@/lib/booking-info";
-import { requireStaff } from "@/lib/data/office";
+import { getOfficeBookings, getOfficePeople } from "@/lib/data/office";
 import { getDictionary, hasLocale, type Locale } from "@/lib/i18n";
 import { TodayView } from "./today-view";
 
@@ -27,6 +27,7 @@ export default async function AdminTodayPage({ params }: Props) {
 }
 
 async function Today({ lang }: { lang: Locale }) {
-  await requireStaff(lang);
-  return <TodayView info={await getBookingInfo(lang)} t={getDictionary(lang).admin} />;
+  const bookings = await getOfficeBookings(lang);
+  const { ids } = await getOfficePeople(lang);
+  return <TodayView bookings={bookings} waitingIds={ids.filter((item) => item.status === "waiting").length} info={await getBookingInfo(lang)} t={getDictionary(lang).admin} />;
 }

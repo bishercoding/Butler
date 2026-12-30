@@ -481,7 +481,7 @@ export type Database = {
           {
             foreignKeyName: "id_checks_customer_id_fkey"
             columns: ["customer_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "customers"
             referencedColumns: ["id"]
           },
@@ -585,6 +585,7 @@ export type Database = {
         Row: {
           created_at: string
           day_price_fils: number
+          demo_mode: boolean
           free_cancel_hours: number
           hold_minutes: number
           id: boolean
@@ -601,6 +602,7 @@ export type Database = {
         Insert: {
           created_at?: string
           day_price_fils: number
+          demo_mode?: boolean
           free_cancel_hours: number
           hold_minutes: number
           id?: boolean
@@ -616,6 +618,7 @@ export type Database = {
         Update: {
           created_at?: string
           day_price_fils?: number
+          demo_mode?: boolean
           free_cancel_hours?: number
           hold_minutes?: number
           id?: boolean
@@ -682,7 +685,88 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      add_review: {
+        Args: { p_comment: string; p_id: string; p_stars: number }
+        Returns: Json
+      }
+      busy_days: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          butler_id: string
+          date: string
+          kind: string
+        }[]
+      }
+      cancel_booking: { Args: { p_id: string }; Returns: Json }
+      choose_after_absence: {
+        Args: {
+          p_butler: string
+          p_choice: string
+          p_id: string
+          p_start: string
+        }
+        Returns: Json
+      }
+      confirm_booking: {
+        Args: {
+          p_address: Json
+          p_id: string
+          p_notes: string
+          p_tasks: string[]
+          p_time: string
+        }
+        Returns: Json
+      }
+      demo_decide_id: { Args: { p_status: string }; Returns: undefined }
+      demo_finish_booking: { Args: { p_id: string }; Returns: Json }
+      hold_dates: {
+        Args: {
+          p_butler: string
+          p_start: string
+          p_time: string
+          p_type: string
+        }
+        Returns: Json
+      }
+      my_account: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_bookings: { Args: Record<PropertyKey, never>; Returns: Json }
+      office_bookings: { Args: Record<PropertyKey, never>; Returns: Json }
+      office_cancel_booking: { Args: { p_id: string }; Returns: Json }
+      office_decide_id: {
+        Args: { p_customer: string; p_reason: string; p_status: string }
+        Returns: undefined
+      }
+      office_hide_review: {
+        Args: { p_hidden: boolean; p_id: string }
+        Returns: undefined
+      }
+      office_mark_absent: {
+        Args: { p_from: string; p_id: string }
+        Returns: Json
+      }
+      office_people: { Args: Record<PropertyKey, never>; Returns: Json }
+      office_save_butler: { Args: { p: Json; p_id: string }; Returns: string }
+      office_save_overtime: {
+        Args: { p_date: string; p_hours: number; p_id: string }
+        Returns: Json
+      }
+      office_save_settings: { Args: { p: Json }; Returns: undefined }
+      office_set_day_off: {
+        Args: {
+          p_butler: string
+          p_date: string
+          p_off: boolean
+          p_reason: string
+        }
+        Returns: Json
+      }
+      release_hold: { Args: Record<PropertyKey, never>; Returns: undefined }
+      replacements: { Args: { p_id: string }; Returns: string[] }
+      save_customer: {
+        Args: { p_language: string; p_name: string; p_phone: string }
+        Returns: undefined
+      }
+      send_sample_id: { Args: Record<PropertyKey, never>; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

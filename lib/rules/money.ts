@@ -13,3 +13,9 @@ export function formatKwd(fils: number, locale: "en" | "ar"): string {
   const rest = String(fils % 1000).padStart(3, "0");
   return `${dinars}.${rest} ${locale === "ar" ? "د.ك" : "KWD"}`;
 }
+
+/** Reads KWD such as "25" or "25.500" as fils, or null if it is not a price. */
+export function parseKwd(text: string): number | null {
+  const match = text.trim().match(/^(\d{1,6})(?:\.(\d{1,3}))?$/);
+  return match ? Number(match[1]) * 1000 + Number((match[2] ?? "").padEnd(3, "0")) : null;
+}

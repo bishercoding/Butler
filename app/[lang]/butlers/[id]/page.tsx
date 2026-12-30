@@ -52,7 +52,7 @@ export default async function ButlerPage({ params, searchParams }: Props) {
       <div className="mt-6 grid gap-12 lg:grid-cols-[1fr_25rem] lg:grid-rows-[auto_1fr] lg:gap-16">
         <div>
           <div className="flex items-end gap-6">
-            <Portrait name={name} className="h-40 w-32 text-6xl sm:h-52 sm:w-40 sm:text-7xl" />
+            <Portrait name={name} photo={butler.photo} className="h-40 w-32 text-6xl sm:h-52 sm:w-40 sm:text-7xl" />
             <div>
               <h1 className="font-display text-4xl font-bold sm:text-5xl">{name}</h1>
               <p className="mt-1 text-lg text-forest-soft">{t.gender[butler.gender]}</p>

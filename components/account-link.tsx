@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useAccount } from "@/lib/data/account";
+import { useCustomer } from "@/lib/data/customer";
 import type { Locale } from "@/lib/i18n";
 
 type Props = { locale: Locale; t: Record<"signUp" | "account", string> };
 
 export function AccountLink({ locale, t }: Props) {
-  const label = useAccount()?.signedIn ? t.account : t.signUp;
+  const label = useCustomer()?.account.customer ? t.account : t.signUp;
 
   return (
     <Link

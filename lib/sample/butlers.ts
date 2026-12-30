@@ -14,7 +14,6 @@ export const sampleButlers: Butler[] = [
     taskIds: ["driving", "delivery", "office", "shopping"],
     yearsOfExperience: 9,
     photo: null,
-    companyPhone: null,
   },
   {
     id: "mariam",
@@ -28,7 +27,6 @@ export const sampleButlers: Butler[] = [
     taskIds: ["events", "home", "shopping", "driving"],
     yearsOfExperience: 7,
     photo: null,
-    companyPhone: null,
   },
   {
     id: "daniel",
@@ -42,7 +40,6 @@ export const sampleButlers: Butler[] = [
     taskIds: ["events", "home", "driving", "shopping"],
     yearsOfExperience: 11,
     photo: null,
-    companyPhone: null,
   },
   {
     id: "priya",
@@ -56,7 +53,6 @@ export const sampleButlers: Butler[] = [
     taskIds: ["home", "shopping", "events"],
     yearsOfExperience: 6,
     photo: null,
-    companyPhone: null,
   },
   {
     id: "imran",
@@ -70,7 +66,6 @@ export const sampleButlers: Butler[] = [
     taskIds: ["driving", "delivery", "office"],
     yearsOfExperience: 8,
     photo: null,
-    companyPhone: null,
   },
   {
     id: "grace",
@@ -84,7 +79,6 @@ export const sampleButlers: Butler[] = [
     taskIds: ["shopping", "delivery", "home", "driving"],
     yearsOfExperience: 5,
     photo: null,
-    companyPhone: null,
   },
   {
     id: "khaled",
@@ -98,7 +92,6 @@ export const sampleButlers: Butler[] = [
     taskIds: ["office", "driving", "delivery", "events"],
     yearsOfExperience: 12,
     photo: null,
-    companyPhone: null,
   },
   {
     id: "noura",
@@ -112,6 +105,5 @@ export const sampleButlers: Butler[] = [
     taskIds: ["driving", "shopping", "events", "office"],
     yearsOfExperience: 4,
     photo: null,
-    companyPhone: null,
   },
 ];

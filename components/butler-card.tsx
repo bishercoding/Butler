@@ -21,7 +21,7 @@ export function ButlerCard({ butler, rating, tasks, locale, t, query = "" }: Pro
   return (
     <li className="relative flex flex-col rounded-3xl border border-forest/15 bg-white/50 p-6 hover:border-forest">
       <div className="flex items-end gap-5">
-        <Portrait name={butler.name[locale]} className="h-24 w-20 text-4xl" />
+        <Portrait name={butler.name[locale]} photo={butler.photo} className="h-24 w-20 text-4xl" />
         <div>
           <h3 className="font-display text-2xl font-bold">
             {/* The link covers the whole card. */}

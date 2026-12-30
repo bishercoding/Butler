@@ -4,7 +4,7 @@ import type { BookingType } from "../data/types.ts";
 import { sampleSettings as settings } from "../sample/settings.ts";
 import { bookingDays, canCancelForFree, checkAvailability, type Calendar } from "./booking.ts";
 import { addDays, isRealDate, kuwaitDate, kuwaitMoment } from "./dates.ts";
-import { bookingPriceFils, formatKwd } from "./money.ts";
+import { bookingPriceFils, formatKwd, parseKwd } from "./money.ts";
 
 const now = kuwaitMoment("2027-01-01", "10:00");
 const empty: Calendar = { days: [], blocked: [] };
@@ -115,4 +115,9 @@ test("prices use whole fils and show 3 decimals", () => {
   assert.equal(formatKwd(1_234_050, "en"), "1,234.050 KWD");
   assert.equal(formatKwd(5, "ar"), "0.005 د.ك");
   assert.throws(() => formatKwd(10.5, "en"));
+});
+
+test("prices typed by the office become whole fils", () => {
+  assert.deepEqual(["25", "25.5", "25.050", " 130.000 ", "0.005"].map(parseKwd), [25_000, 25_500, 25_050, 130_000, 5]);
+  assert.deepEqual(["", "-1", "1.2345", "1,000", "abc", "."].map(parseKwd), Array(6).fill(null));
 });

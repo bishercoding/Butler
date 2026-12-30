@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getBookingInfo } from "@/lib/booking-info";
-import { requireStaff } from "@/lib/data/office";
+import { getOfficeBookings } from "@/lib/data/office";
 import { getDictionary, hasLocale, type Locale } from "@/lib/i18n";
 import { OfficeBooking } from "./office-booking";
 
@@ -27,6 +27,6 @@ export default async function AdminBookingPage({ params }: Props) {
 }
 
 async function Details({ lang }: { lang: Locale }) {
-  await requireStaff(lang);
-  return <OfficeBooking info={await getBookingInfo(lang)} t={getDictionary(lang).admin} />;
+  const bookings = await getOfficeBookings(lang);
+  return <OfficeBooking bookings={bookings} info={await getBookingInfo(lang)} t={getDictionary(lang).admin} />;
 }

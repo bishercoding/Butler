@@ -1,4 +1,4 @@
-// Keeps one value in this browser, shared by all open tabs. Removed in Part 2.
+// Keeps one value in this browser, shared by all open tabs.
 export function createBrowserStore<T>(key: string, empty: T, parse: (value: unknown) => T) {
   const listeners = new Set<() => void>();
   let cachedText: string | null = null;

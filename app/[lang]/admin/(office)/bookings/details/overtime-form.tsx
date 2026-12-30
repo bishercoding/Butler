@@ -1,43 +1,39 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import type { FormEvent } from "react";
+import { SaveMessage, useOfficeAction } from "@/components/office-form";
 import type { Dictionary } from "@/content/en";
 import type { BookingInfo } from "@/lib/booking-info";
-import { saveOvertime } from "@/lib/data/bookings";
-import type { Overtime } from "@/lib/data/types";
+import { saveOvertime } from "@/lib/data/office-save";
+import type { Booking } from "@/lib/data/types";
 import { fill, formatDate } from "@/lib/format";
 import { westernDigits } from "@/lib/rules/account";
 import { formatKwd } from "@/lib/rules/money";
-import { MAX_OVERTIME_HOURS, type OvertimeProblem } from "@/lib/rules/office";
+import { MAX_OVERTIME_HOURS } from "@/lib/rules/office";
 
 type Props = {
-  bookingNumber: string;
+  booking: Booking;
   /** Work days that have ended. */
   days: string[];
-  entries: Overtime[];
   info: BookingInfo;
-  t: Dictionary["admin"]["overtime"];
+  t: Dictionary["admin"];
 };
 
 const fieldStyle = "mt-1.5 h-12 w-full rounded-xl border border-forest/40 bg-cream px-4";
 
-export function OvertimeForm({ bookingNumber, days, entries, info, t }: Props) {
+export function OvertimeForm({ booking, days, info, t: admin }: Props) {
   const { locale, settings } = info;
-  const [result, setResult] = useState<OvertimeProblem | "saved" | null>(null);
+  const t = admin.overtime;
+  const { busy, result, run } = useOfficeAction();
   const max = MAX_OVERTIME_HOURS;
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const typed = westernDigits(String(data.get("hours"))).trim();
     // Removing has its own button, so 0 or an empty box is a mistake here.
     const hours = Number(typed) || NaN;
-    setResult((await saveOvertime({ bookingNumber, date: String(data.get("date")), hours }, settings)) ?? "saved");
-  }
-
-  async function remove(date: string) {
-    await saveOvertime({ bookingNumber, date, hours: 0 }, settings);
-    setResult(null);
+    void run(() => saveOvertime(booking.id, String(data.get("date")), hours));
   }
 
   return (
@@ -67,26 +63,23 @@ export function OvertimeForm({ bookingNumber, days, entries, info, t }: Props) {
               inputMode="numeric"
               autoComplete="off"
               defaultValue="1"
-              aria-invalid={result !== null && result !== "saved"}
-              aria-describedby="overtime-result"
+              aria-invalid={result?.ok === false}
               className={`${fieldStyle} aria-invalid:border-2 aria-invalid:border-red-800`}
             />
           </label>
-          <p
-            id="overtime-result"
-            aria-live="polite"
-            className={`mt-2 font-medium empty:hidden ${result === "saved" ? "" : "text-red-800"}`}
-          >
-            {result && (result === "saved" ? t.saved : fill(t.problems[result], { max }))}
-          </p>
-          <button className="mt-4 min-h-12 w-full rounded-full bg-forest px-7 font-medium text-cream hover:bg-forest-soft">
+          <SaveMessage
+            result={result}
+            t={admin}
+            problems={{ ...t.problems, "too-many-hours": fill(t.problems["too-many-hours"], { max }) }}
+          />
+          <button disabled={busy} className="mt-4 min-h-12 w-full rounded-full bg-forest px-7 font-medium text-cream hover:bg-forest-soft">
             {t.save}
           </button>
         </form>
       )}
-      {entries.length > 0 && (
+      {booking.overtime.length > 0 && (
         <ul className="mt-5 divide-y divide-forest/15 border-t border-forest/15">
-          {entries.map((entry) => (
+          {booking.overtime.map((entry) => (
             <li key={entry.date} className="flex items-center justify-between gap-3 py-2">
               <span>
                 <span className="block">{formatDate(entry.date, locale)}</span>
@@ -97,7 +90,7 @@ export function OvertimeForm({ bookingNumber, days, entries, info, t }: Props) {
               <button
                 type="button"
                 aria-label={`${t.remove}: ${formatDate(entry.date, locale)}`}
-                onClick={() => remove(entry.date)}
+                onClick={() => run(() => saveOvertime(booking.id, entry.date, 0))}
                 className="min-h-11 font-medium underline underline-offset-4"
               >
                 {t.remove}

@@ -38,13 +38,12 @@ test("the 5th wrong try stops the code, even if the next one is right", () => {
   assert.equal(checkCode({ ...sent, wrongTries: 5 }, "120459", 1), "too-many-tries");
 });
 
-test("only a signed-in customer with an approved ID can book", () => {
+test("only a customer with an approved ID can book", () => {
   const customer = { name: "Test", phone: "50001234" };
-  const account = { customer, signedIn: true, idCheck: null };
-  assert.equal(bookingStop({ customer: null, signedIn: false, idCheck: null }), "sign-in");
-  assert.equal(bookingStop({ customer, signedIn: false, idCheck: { status: "approved" } }), "sign-in");
-  assert.equal(bookingStop(account), "send-id");
-  assert.equal(bookingStop({ ...account, idCheck: { status: "waiting" } }), "id-waiting");
-  assert.equal(bookingStop({ ...account, idCheck: { status: "rejected" } }), "id-rejected");
-  assert.equal(bookingStop({ ...account, idCheck: { status: "approved" } }), null);
+  const withId = (status: "waiting" | "approved" | "rejected") => ({ customer, idCheck: { status, reason: null } });
+  assert.equal(bookingStop({ customer: null, idCheck: null }), "sign-in");
+  assert.equal(bookingStop({ customer, idCheck: null }), "send-id");
+  assert.equal(bookingStop(withId("waiting")), "id-waiting");
+  assert.equal(bookingStop(withId("rejected")), "id-rejected");
+  assert.equal(bookingStop(withId("approved")), null);
 });
