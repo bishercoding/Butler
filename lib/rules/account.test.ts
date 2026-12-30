@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bookingStop, checkCode, parseKuwaitMobile } from "./account.ts";
+import { bookingStop, parseKuwaitMobile } from "./account.ts";
 
 test("Kuwait mobile numbers are read in the ways people type them", () => {
   for (const text of ["50001234", "5000 1234", "+965 5000 1234", "0096550001234", "965-5000-1234", "٥٠٠٠١٢٣٤"]) {
@@ -15,27 +15,6 @@ test("landlines, short numbers and other countries are refused", () => {
   for (const text of ["", "22451234", "5000123", "500012345", "+966 50001234", "abcdefgh"]) {
     assert.equal(parseKuwaitMobile(text), null, text);
   }
-});
-
-test("a code works once it matches, also with Arabic digits", () => {
-  const sent = { code: "120459", sentAt: 0, wrongTries: 0 };
-  assert.equal(checkCode(sent, "120459", 1000), "ok");
-  assert.equal(checkCode(sent, " ١٢٠٤٥٩ ", 1000), "ok");
-  assert.equal(checkCode(sent, "120458", 1000), "wrong");
-});
-
-test("a code ends after 5 minutes", () => {
-  const sent = { code: "120459", sentAt: 0, wrongTries: 0 };
-  assert.equal(checkCode(sent, "120459", 5 * 60_000 - 1), "ok");
-  assert.equal(checkCode(sent, "120459", 5 * 60_000), "expired");
-});
-
-test("the 5th wrong try stops the code, even if the next one is right", () => {
-  const sent = { code: "120459", sentAt: 0, wrongTries: 3 };
-  assert.equal(checkCode(sent, "0", 1), "wrong");
-  assert.equal(checkCode({ ...sent, wrongTries: 4 }, "0", 1), "too-many-tries");
-  assert.equal(checkCode({ ...sent, wrongTries: 4 }, "120459", 1), "ok");
-  assert.equal(checkCode({ ...sent, wrongTries: 5 }, "120459", 1), "too-many-tries");
 });
 
 test("only a customer with an approved ID can book", () => {

@@ -21,8 +21,8 @@ export const infoTexts: Record<Locale, Record<InfoPage, Section[]>> = {
       { title: "Cancelling", text: ["Cancelling is free until {hours} hours before the start. After that, the full price is due."] },
     ],
     privacy: [
-      { title: "This is a demo", text: ["Please use made-up details. No SMS is sent and no real Civil ID is collected."] },
-      { title: "What we save", text: ["Your name, phone number, bookings, notes and addresses. They are saved in a database in India."] },
+      { title: "This is a demo", text: ["Please use made-up details. No real Civil ID is collected."] },
+      { title: "What we save", text: ["Your name, email, phone number, bookings, notes and addresses. They are saved in a database in India."] },
       { title: "Who can see it", text: ["You and the Butler office team. Your butler gets the details of your visit. If you write a review, everyone can see your first name, stars and comment."] },
       { title: "The AI booking helper", text: ["If you use it, the text you type there is sent through OpenRouter to an AI company, which reads it and suggests choices. We do not send your name, phone number, ID or saved address."] },
       { title: "What your browser keeps", text: ["Your sign-in and the answers in the booking form, so you do not lose them. There are no advertising cookies."] },
@@ -44,8 +44,8 @@ export const infoTexts: Record<Locale, Record<InfoPage, Section[]>> = {
       { title: "الإلغاء", text: ["الإلغاء مجاني حتى {hours} ساعة قبل موعد البدء. بعد ذلك يُستحق السعر كاملاً."] },
     ],
     privacy: [
-      { title: "هذه نسخة تجريبية", text: ["يرجى استخدام بيانات وهمية. لا تُرسل أي رسائل ولا نجمع أي بطاقة مدنية حقيقية."] },
-      { title: "ما الذي نحفظه", text: ["اسمك ورقم هاتفك وحجوزاتك وملاحظاتك وعناوينك. تُحفظ في قاعدة بيانات في الهند."] },
+      { title: "هذه نسخة تجريبية", text: ["يرجى استخدام بيانات وهمية. لا نجمع أي بطاقة مدنية حقيقية."] },
+      { title: "ما الذي نحفظه", text: ["اسمك وبريدك ورقم هاتفك وحجوزاتك وملاحظاتك وعناوينك. تُحفظ في قاعدة بيانات في الهند."] },
       { title: "من يمكنه رؤيتها", text: ["أنت وفريق مكتب بتلر. يحصل البتلر على تفاصيل زيارتك. إذا كتبت تقييماً، فسيرى الجميع اسمك الأول والنجوم والتعليق."] },
       { title: "مساعد الحجز بالذكاء الاصطناعي", text: ["إذا استخدمته، يُرسل النص الذي تكتبه فيه عبر OpenRouter إلى شركة ذكاء اصطناعي تقرؤه وتقترح الاختيارات. لا نرسل اسمك أو رقم هاتفك أو بطاقتك أو عنوانك المحفوظ."] },
       { title: "ما الذي يحفظه متصفحك", text: ["تسجيل دخولك وإجاباتك في نموذج الحجز حتى لا تفقدها. لا توجد ملفات تعريف ارتباط للإعلانات."] },

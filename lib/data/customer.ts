@@ -10,9 +10,11 @@ import { clearDraft } from "./draft";
 import { supabaseSettings } from "./office-session";
 import type { Account, Address, Booking, BookingDay, BookingType, Customer, Hold, IsoDate, TaskId } from "./types";
 
-type State = { account: Account; hold: Hold | null; bookings: Booking[]; failed: boolean };
+type State = { signedIn: boolean; account: Account; hold: Hold | null; bookings: Booking[]; failed: boolean };
 
-const signedOut: State = { account: { customer: null, idCheck: null }, hold: null, bookings: [], failed: false };
+const signedOut: State = {
+  signedIn: false,
+  account: { customer: null, idCheck: null }, hold: null, bookings: [], failed: false };
 
 let client: SupabaseClient<Database> | undefined;
 function database() {
@@ -39,6 +41,7 @@ async function load() {
   const person = account.data as { name: string; phone: string; idStatus: "waiting" | "approved" | "rejected" | null; idReason: string | null } | null;
   const { hold, bookings } = mine.data as unknown as Pick<State, "hold" | "bookings">;
   setState({
+    signedIn: true,
     account: {
       customer: person && { name: person.name, phone: person.phone },
       idCheck: person?.idStatus ? { status: person.idStatus, reason: person.idReason } : null,
@@ -99,20 +102,40 @@ async function finish(call: PromiseLike<{ data: Json | null; error: { message: s
   return error || !data ? { ok: false, reason: "failed" } : (data as unknown as Answer);
 }
 
-/** Creates the demo account. Returns false if it did not work. */
-export async function signUp(customer: Customer, locale: Locale): Promise<boolean> {
-  const { data } = await database().auth.getSession();
-  if (!data.session) {
-    const { error } = await database().auth.signInAnonymously();
-    if (error) return false;
-  }
+export type AccountProblem = "wrong" | "email-used" | "email" | "weak" | "try-later";
+
+/** Saves the name and phone of the person who is signed in. Returns a problem, or null. */
+export async function saveDetails(customer: Customer, locale: Locale): Promise<AccountProblem | null> {
   const { error } = await database().rpc("save_customer", {
     p_name: customer.name,
     p_phone: customer.phone,
     p_language: locale,
   });
   await refreshCustomer();
-  return !error;
+  return error ? "try-later" : null;
+}
+
+export async function createAccount(
+  email: string,
+  password: string,
+  customer: Customer,
+  locale: Locale,
+): Promise<AccountProblem | null> {
+  const { data, error } = await database().auth.signUp({ email, password });
+  if (error || !data.session) {
+    if (error?.code === "user_already_exists" || error?.code === "email_exists") return "email-used";
+    if (error?.code === "weak_password") return "weak";
+    return error?.code === "email_address_invalid" || error?.code === "validation_failed" ? "email" : "try-later";
+  }
+  return saveDetails(customer, locale);
+}
+
+export async function signIn(email: string, password: string): Promise<AccountProblem | null> {
+  const { error } = await database().auth.signInWithPassword({ email, password });
+  // Do not say whether the email or the password was wrong.
+  if (error) return error.code === "invalid_credentials" ? "wrong" : "try-later";
+  await refreshCustomer();
+  return null;
 }
 
 export async function signOut() {
