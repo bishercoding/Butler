@@ -135,7 +135,7 @@ docs/              PRD and this plan
 
 ### Phase D: Admin demo
 
-- [ ] **M9. Admin bookings and calendar**
+- [x] **M9. Admin bookings and calendar**
   - Today page, bookings list and details, and one calendar for all butlers
   - Record overtime, up to 2 hours a day
   - Data: overtime

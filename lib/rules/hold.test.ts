@@ -13,7 +13,7 @@ const by = (holder: string, now = start) => ({ holder, calendar, settings, now }
 const day = { butlerId: "a", type: "day" as const, start: "2027-01-10", time: "09:00" };
 const week = { ...day, type: "week" as const };
 const details = (request: typeof day | typeof week, number = "1"): BookingDetails => ({
-  ...request, number, customerPhone: "50001234", taskIds: ["home"], notes: "", address: emptyDraft.address,
+  ...request, number, customerName: "Test", customerPhone: "50001234", taskIds: ["home"], notes: "", address: emptyDraft.address,
 });
 
 test("only the first person can hold a date", () => {

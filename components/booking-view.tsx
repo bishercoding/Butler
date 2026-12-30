@@ -11,6 +11,7 @@ import { fill, formatDate, formatHours } from "@/lib/format";
 import { bookingDays } from "@/lib/rules/booking";
 import { formatKwd } from "@/lib/rules/money";
 import { bookingPhase, canMessage, draftFromBooking, whatsAppLink } from "@/lib/rules/my-bookings";
+import { overtimeOf } from "@/lib/rules/office";
 
 const mainButton =
   "inline-flex min-h-12 items-center justify-center rounded-full bg-forest px-7 font-medium text-cream hover:bg-forest-soft";
@@ -20,6 +21,64 @@ export function bookingDates({ butlerId, type, start }: Booking, { locale, t }: 
   if (type === "day") return formatDate(start, locale);
   const lastDay = bookingDays(butlerId, type, start).findLast((day) => day.kind === "work")!;
   return `${formatDate(start, locale)} ${t.to} ${formatDate(lastDay.date, locale)}`;
+}
+
+type FactsProps = { booking: Booking; overtime: OvertimeEntries; info: BookingInfo };
+type OvertimeEntries = ReturnType<typeof overtimeOf>;
+
+/** Everything about a booking, for the customer and the office. */
+export function BookingFacts({ booking, overtime, info }: FactsProps) {
+  const { locale, t } = info;
+  const { area, block, street, building, governorate, directions } = booking.address;
+  const separator = locale === "ar" ? "، " : ", ";
+  const rows = [
+    { name: t.butler, lines: [info.butlers[booking.butlerId].name] },
+    { name: t.labels.dates, lines: [bookingDates(booking, info)] },
+    { name: t.labels.hours, lines: [formatHours(booking.time, t.hours, locale)] },
+    {
+      name: t.labels.tasks,
+      lines: [
+        booking.taskIds.map((id) => info.tasks[id]).join(separator),
+        booking.notes && `${t.labels.notes}: ${booking.notes}`,
+      ],
+    },
+    {
+      name: t.labels.address,
+      lines: [
+        governorate && t.governorates[governorate],
+        fill(t.labels.addressLine, { area, block, street, building }),
+        directions,
+      ],
+    },
+    ...(overtime.hours > 0
+      ? [
+          { name: t.bookingPrice, lines: [formatKwd(booking.priceFils, locale)] },
+          {
+            name: fill(t.extraHours, { hours: overtime.hours }),
+            lines: [formatKwd(overtime.priceFils, locale)],
+          },
+        ]
+      : []),
+    { name: t.labels.total, lines: [formatKwd(booking.priceFils + overtime.priceFils, locale)] },
+    { name: t.labels.payment, lines: [t.notCollected] },
+  ];
+
+  return (
+    <dl className="divide-y divide-forest/15">
+      {rows.map(({ name, lines }) => (
+        <div key={name} className="py-4">
+          <dt className="text-sm text-forest-soft">{name}</dt>
+          <dd className="mt-0.5 leading-7 wrap-anywhere">
+            {lines.filter(Boolean).map((line) => (
+              <span key={line} className="block whitespace-pre-line">
+                {line}
+              </span>
+            ))}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 /** One booking, found by the number in the address. */
@@ -48,31 +107,6 @@ export function BookingView({ info, justBooked = false }: { info: BookingInfo; j
   }
 
   const butler = info.butlers[booking.butlerId];
-  const { area, block, street, building, governorate, directions } = booking.address;
-  const separator = locale === "ar" ? "، " : ", ";
-  const rows = [
-    { name: t.butler, lines: [butler.name] },
-    { name: t.labels.dates, lines: [bookingDates(booking, info)] },
-    { name: t.labels.hours, lines: [formatHours(booking.time, t.hours, locale)] },
-    {
-      name: t.labels.tasks,
-      lines: [
-        booking.taskIds.map((id) => info.tasks[id]).join(separator),
-        booking.notes && `${t.labels.notes}: ${booking.notes}`,
-      ],
-    },
-    {
-      name: t.labels.address,
-      lines: [
-        governorate && t.governorates[governorate],
-        fill(t.labels.addressLine, { area, block, street, building }),
-        directions,
-      ],
-    },
-    { name: t.labels.total, lines: [formatKwd(booking.priceFils, locale)] },
-    { name: t.labels.payment, lines: [t.notCollected] },
-  ];
-
   function bookAgain(old: Booking) {
     letGoOfDates();
     saveDraft(draftFromBooking(old));
@@ -122,20 +156,9 @@ export function BookingView({ info, justBooked = false }: { info: BookingInfo; j
         </section>
       )}
 
-      <dl className="mt-4 divide-y divide-forest/15">
-        {rows.map(({ name, lines }) => (
-          <div key={name} className="py-4">
-            <dt className="text-sm text-forest-soft">{name}</dt>
-            <dd className="mt-0.5 leading-7 wrap-anywhere">
-              {lines.filter(Boolean).map((line) => (
-                <span key={line} className="block whitespace-pre-line">
-                  {line}
-                </span>
-              ))}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <div className="mt-4">
+        <BookingFacts booking={booking} overtime={overtimeOf(state, booking.number)} info={info} />
+      </div>
       <p className="mt-4 rounded-xl border border-bronze/50 bg-gold/20 px-4 py-3 text-sm leading-6">{t.demo}</p>
 
       {justBooked ? (

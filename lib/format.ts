@@ -21,6 +21,11 @@ export function formatDate(date: string, locale: Locale): string {
   return format(date, locale, { weekday: "long", day: "numeric", month: "long" });
 }
 
+/** Shows a calendar day in few letters, such as "Sun, 10/01". */
+export function formatShortDate(date: string, locale: Locale): string {
+  return format(date, locale, { weekday: locale === "ar" ? "long" : "short", day: "numeric", month: "numeric" });
+}
+
 /** Shows a month such as "2027-01" as "January 2027". */
 export function formatMonth(month: string, locale: Locale): string {
   return format(`${month}-01`, locale, { month: "long", year: "numeric" });

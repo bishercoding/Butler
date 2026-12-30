@@ -2,7 +2,7 @@ import type { Booking, BookingDay, BookingState, BookingType, Hold, IsoDate, Set
 import { bookingDays, type BookingRequest, type Calendar, checkAvailability } from "./booking.ts";
 import { bookingPriceFils } from "./money.ts";
 
-export const noBookings: BookingState = { holds: [], bookings: [] };
+export const noBookings: BookingState = { holds: [], bookings: [], overtime: [] };
 
 type Dates = { butlerId: string; type: BookingType; start: IsoDate };
 
@@ -52,7 +52,7 @@ export function releaseHolds(state: BookingState, holder: string): BookingState 
 
 export type BookingDetails = Pick<
   Booking,
-  "number" | "customerPhone" | "butlerId" | "type" | "start" | "time" | "taskIds" | "notes" | "address"
+  "number" | "customerName" | "customerPhone" | "butlerId" | "type" | "start" | "time" | "taskIds" | "notes" | "address"
 >;
 
 /** Turns a running hold into a booking, or returns null if that is no longer possible. */
@@ -76,5 +76,5 @@ export function confirmHold(
     freeCancelHours: settings.freeCancelHours,
     bookedAt: now,
   };
-  return { holds: releaseHolds(state, holder).holds, bookings: [...state.bookings, booking] };
+  return { ...releaseHolds(state, holder), bookings: [...state.bookings, booking] };
 }

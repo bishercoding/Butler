@@ -14,6 +14,7 @@ export async function getBookingInfo(locale: Locale) {
     ),
     tasks: Object.fromEntries(tasks.map(({ id, name }) => [id, name[locale]])) as Record<TaskId, string>,
     officePhone: settings.officePhone,
+    settings,
     t: {
       ...bookings,
       labels: book.form.done,

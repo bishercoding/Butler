@@ -6,14 +6,16 @@ import { useSyncExternalStore } from "react";
 import type { BookingRequest, Calendar } from "../rules/booking";
 import { kuwaitDate } from "../rules/dates";
 import { type BookingDetails, confirmHold, noBookings, placeHold, releaseHolds } from "../rules/hold";
+import { type OvertimeEntry, type OvertimeProblem, recordOvertime } from "../rules/office";
 import { getDemoNow } from "./account";
 import { createBrowserStore } from "./browser-store";
 import { DAYS_COOKIE, encodeDays } from "./demo-days";
 import type { BookingState, Settings } from "./types";
 
 const store = createBrowserStore<BookingState>("butler-demo-bookings-v1", noBookings, (value) => {
-  const { holds, bookings } = (value ?? {}) as Partial<BookingState>;
-  return { holds: Array.isArray(holds) ? holds : [], bookings: Array.isArray(bookings) ? bookings : [] };
+  const { holds, bookings, overtime } = (value ?? {}) as Partial<BookingState>;
+  const list = <T>(items: T[] | undefined): T[] => (Array.isArray(items) ? items : []);
+  return { holds: list(holds), bookings: list(bookings), overtime: list(overtime) };
 });
 
 function save(state: BookingState) {
@@ -98,6 +100,16 @@ export function confirmBooking(details: Omit<BookingDetails, "number">, office: 
     if (!next) return null;
     save(next);
     return number;
+  });
+}
+
+/** Office: adds, changes or removes (0 hours) the extra hours of a work day. */
+export function saveOvertime(entry: OvertimeEntry, settings: Settings): Promise<OvertimeProblem | null> {
+  return oneAtATime(() => {
+    const result = recordOvertime(store.get(), entry, settings, getDemoNow());
+    if (!result.ok) return result.reason;
+    save(result.state);
+    return null;
   });
 }
 

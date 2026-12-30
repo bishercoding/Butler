@@ -7,7 +7,7 @@ import { bookingPhase, canMessage, draftFromBooking, sortBookings, whatsAppLink 
 
 const at = (date: string, time: string) => kuwaitMoment(date, time).getTime();
 const day: Booking = {
-  number: "BTL-1", customerPhone: "50001234", butlerId: "a", type: "day", start: "2027-01-10", time: "09:00",
+  number: "BTL-1", customerName: "Test", customerPhone: "50001234", butlerId: "a", type: "day", start: "2027-01-10", time: "09:00",
   taskIds: ["home"], notes: "Rice",
   address: { governorate: "hawalli", area: "Test", block: "1", street: "1", building: "1", directions: "" },
   status: "confirmed", payment: "not-collected", priceFils: 1, freeCancelHours: 24, bookedAt: 0,

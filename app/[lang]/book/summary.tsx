@@ -17,7 +17,7 @@ export function Summary(props: Props) {
   const { dates, office, draft, goTo, locale, days, times, tasks } = props;
   const t = props.t.done;
   const router = useRouter();
-  const phone = useAccount()?.customer?.phone;
+  const customer = useAccount()?.customer;
   const state = useBookings();
   const holder = useHolder();
   const now = useDemoNow();
@@ -54,11 +54,11 @@ export function Summary(props: Props) {
   }
 
   async function confirm() {
-    if (!phone) return;
+    if (!customer) return;
     setConfirming(true);
     const { time, taskIds, notes, address } = draft;
     const number = await confirmBooking(
-      { ...dates, customerPhone: phone, time, taskIds, notes: notes.trim(), address },
+      { ...dates, customerName: customer.name, customerPhone: customer.phone, time, taskIds, notes: notes.trim(), address },
       office,
     );
     if (!number) return setConfirming(false);

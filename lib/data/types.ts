@@ -99,6 +99,7 @@ export type Hold = {
 export type Booking = {
   /** Shown to the customer, such as "BTL-204518". */
   number: string;
+  customerName: string;
   customerPhone: string;
   butlerId: string;
   type: BookingType;
@@ -115,4 +116,13 @@ export type Booking = {
   bookedAt: number;
 };
 
-export type BookingState = { holds: Hold[]; bookings: Booking[] };
+/** Extra hours the office adds after a work day. One entry per booking and day. */
+export type Overtime = {
+  bookingNumber: string;
+  date: IsoDate;
+  hours: number;
+  /** The price for all these hours, as it was when they were added. */
+  priceFils: number;
+};
+
+export type BookingState = { holds: Hold[]; bookings: Booking[]; overtime: Overtime[] };

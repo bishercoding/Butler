@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { decideId, getDemoNow, resetDemo, setDemoNow, useAccount } from "@/lib/data/account";
 import { clearBookings } from "@/lib/data/bookings";
 import type { Dictionary } from "@/content/en";
+import type { Locale } from "@/lib/i18n";
 import { kuwaitDate, kuwaitMoment } from "@/lib/rules/dates";
 
 /** "2027-01-10T09:00" in Kuwait time, as the date and time box needs it. */
@@ -17,7 +19,7 @@ const buttonStyle =
   "min-h-11 rounded-full border border-cream/40 px-4 text-sm font-medium hover:bg-forest-soft disabled:opacity-40 disabled:hover:bg-transparent";
 
 /** Lets one person try both sides of the demo. Removed in Part 2. */
-export function DemoControls({ t }: { t: Dictionary["demoControls"] }) {
+export function DemoControls({ locale, t }: { locale: Locale; t: Dictionary["demoControls"] }) {
   const router = useRouter();
   const account = useAccount();
   const [open, setOpen] = useState(false);
@@ -73,6 +75,11 @@ export function DemoControls({ t }: { t: Dictionary["demoControls"] }) {
           <button type="button" className={`${buttonStyle} mt-3`} onClick={() => changeTime(null)}>
             {t.realTime}
           </button>
+
+          <h2 className="mt-6 font-semibold text-gold">{t.officeTitle}</h2>
+          <Link href={`/${locale}/admin`} className={`${buttonStyle} mt-3 inline-flex items-center`}>
+            {t.office}
+          </Link>
 
           <h2 className="mt-6 font-semibold text-gold">{t.resetTitle}</h2>
           <button

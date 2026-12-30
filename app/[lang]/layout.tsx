@@ -63,7 +63,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             <p className="text-forest-soft">{t.footer}</p>
           </div>
         </footer>
-        <DemoControls t={t.demoControls} />
+        <DemoControls locale={lang} t={t.demoControls} />
       </body>
     </html>
   );
