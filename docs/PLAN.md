@@ -100,7 +100,7 @@ docs/              PRD and this plan
 
 ### Phase C: Booking
 
-- [ ] **M5. Demo account and ID status**
+- [x] **M5. Demo account and ID status**
   - Sign up with a Kuwait number and a sample code
   - Civil ID step with a sample picture and the statuses: waiting, approved, rejected
   - A small "Demo controls" box: approve or reject the ID, change today's date and time, and reset everything

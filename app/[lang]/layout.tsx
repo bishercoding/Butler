@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { El_Messiri, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
+import { DemoControls } from "@/components/demo-controls";
 import { Logo } from "@/components/logo";
 import { SiteHeader } from "@/components/site-header";
 import { getDictionary, getDirection, hasLocale, locales } from "@/lib/i18n";
@@ -55,12 +56,14 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <main id="content" className="flex-1">
           {children}
         </main>
-        <footer className="border-t border-forest/15">
+        {/* The space below keeps the text clear of the Demo controls button. */}
+        <footer className="border-t border-forest/15 pb-16">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
             <Logo name={t.name} />
             <p className="text-forest-soft">{t.footer}</p>
           </div>
         </footer>
+        <DemoControls t={t.demoControls} />
       </body>
     </html>
   );

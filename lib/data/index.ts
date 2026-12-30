@@ -40,7 +40,8 @@ export async function getSettings(): Promise<Settings> {
   return sampleSettings;
 }
 
-/** Booked, rest and away days for all butlers. `today` is the date in Kuwait. */
+/** Booked, rest and away days for all butlers. `today` is the real
+ * date in Kuwait, so sample bookings stay still when the demo clock moves. */
 export async function getCalendar(today: IsoDate): Promise<Calendar> {
   return { days: sampleBookingDays(today), blocked: sampleBlockedDates(today) };
 }

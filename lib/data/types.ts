@@ -49,3 +49,10 @@ export type Settings = {
   minHoursBeforeStart: number;
   freeCancelHours: number;
 };
+
+export type Customer = { name: string; /** 8 digits, without +965. */ phone: string };
+
+export type IdStatus = "waiting" | "approved" | "rejected";
+export type IdCheck = { status: IdStatus };
+
+export type Account = { customer: Customer | null; signedIn: boolean; idCheck: IdCheck | null };

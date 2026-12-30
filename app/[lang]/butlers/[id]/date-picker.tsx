@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { BookingType } from "@/lib/data/types";
 import type { FreeDate } from "@/lib/rules/search";
@@ -19,13 +20,15 @@ type Props = {
   dates: PickerDate[];
   months: PickerMonth[];
   weekdays: { short: string; long: string }[];
+  /** Address of the booking page for this butler. */
+  bookHref: string;
   initialDate?: string;
   initialType: BookingType;
   prices: Record<BookingType, string>;
   pricesAreSamples: boolean;
   t: Record<
     | "title" | "length" | "day" | "week" | "previous" | "next" | "free" | "notFree" | "chooseDate"
-    | "chooseWeek" | "from" | "to" | "restDay" | "restDayNote" | "samplePrice" | "book" | "soon",
+    | "chooseWeek" | "from" | "to" | "restDay" | "restDayNote" | "samplePrice" | "book",
     string
   >;
 };
@@ -150,17 +153,14 @@ export function DatePicker(props: Props) {
           </>
         )}
       </div>
-      <button
-        type="button"
-        disabled
-        aria-describedby="booking-soon"
-        className="mt-4 min-h-12 w-full rounded-full bg-forest px-7 font-medium text-cream disabled:opacity-60"
-      >
-        {t.book}
-      </button>
-      <p id="booking-soon" className="mt-2 text-center text-sm text-forest-soft">
-        {t.soon}
-      </p>
+      {start && (
+        <Link
+          href={`${props.bookHref}&type=${type}&date=${start.date}`}
+          className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-forest px-7 font-medium text-cream hover:bg-forest-soft"
+        >
+          {t.book}
+        </Link>
+      )}
     </div>
   );
 }
