@@ -190,7 +190,7 @@ export function ReviewForm({ booking, info, now }: Props) {
         {t.comment}
         <textarea name="comment" rows={3} maxLength={500} className={`${fieldStyle} py-3`} />
       </label>
-      <p className="mt-2 text-sm leading-6 text-forest-soft">{t.public}</p>
+      <p className="mt-2 text-sm leading-6 text-forest-soft">{t.public} {info.demoMode && t.demo}</p>
       <button disabled={busy || stars === 0} className={`${mainButton} mt-4`}>
         {t.send}
       </button>

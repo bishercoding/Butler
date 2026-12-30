@@ -223,6 +223,7 @@ export type Database = {
           number: string
           payment_status: string
           price_fils: number
+          skipped_in_demo: boolean
           start_date: string
           start_time: string
           status: string
@@ -243,6 +244,7 @@ export type Database = {
           number: string
           payment_status?: string
           price_fils: number
+          skipped_in_demo?: boolean
           start_date: string
           start_time: string
           status?: string
@@ -262,6 +264,7 @@ export type Database = {
           number?: string
           payment_status?: string
           price_fils?: number
+          skipped_in_demo?: boolean
           start_date?: string
           start_time?: string
           status?: string

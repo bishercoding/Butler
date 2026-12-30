@@ -390,6 +390,7 @@ export const en = {
       star: "{stars} out of 5",
       comment: "Comment (optional)",
       public: "Your first name, stars and comment will be public.",
+      demo: "Demo: if you skipped to the end, the office must approve the review before others see it.",
       send: "Send review",
       thanks: "Thank you. You gave {stars} out of 5 stars.",
       failed: "We could not save your review. Please try again.",
