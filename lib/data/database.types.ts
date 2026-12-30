@@ -767,6 +767,7 @@ export type Database = {
         Returns: undefined
       }
       send_sample_id: { Args: Record<PropertyKey, never>; Returns: undefined }
+      use_assistant: { Args: { p_visitor: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

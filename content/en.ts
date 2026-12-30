@@ -94,6 +94,19 @@ export const en = {
     closedText: "Choose a date from {from} to {to}.",
     loading: "Loading butlers",
   },
+  helper: {
+    title: "Tell us what you need",
+    example: "For example: I need a woman who speaks Arabic to help with a family dinner on Friday",
+    action: "Find a butler",
+    busy: "Reading your request",
+    note: "An AI service reads this text. Please leave out phone numbers, ID numbers and addresses.",
+    messages: {
+      done: "Done. Check the choices below and change anything that is not right.",
+      unclear: "We could not understand this as a booking. Try saying what you need and when.",
+      failed: "The helper is not working right now. Please use the choices below.",
+      "too-many": "The helper has been used too many times today. Please use the choices below.",
+    },
+  },
   profile: {
     back: "All butlers",
     languages: "Languages",

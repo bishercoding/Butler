@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ButlerCard } from "@/components/butler-card";
+import { REQUEST_MAX } from "@/lib/ai/booking-helper";
 import { getButlers, getRatings, getSettings, getTasks } from "@/lib/data";
 import { getToday } from "@/lib/data/today";
 import { fill, formatDate, getDictionary, hasLocale, type Locale } from "@/lib/i18n";
 import { addDays, kuwaitDate } from "@/lib/rules/dates";
 import { filterButlers, isDateOpen, languageCodes, parseFilters } from "@/lib/rules/search";
 import { Filters } from "./filters";
+import { BookingHelper } from "./helper";
 
 type Props = PageProps<"/[lang]/butlers">;
 
@@ -27,6 +29,10 @@ export default async function ButlersPage({ params, searchParams }: Props) {
     <div className="mx-auto w-full max-w-6xl px-5 pb-24 pt-8 sm:px-8 lg:pt-12">
       <h1 className="font-display text-4xl font-bold leading-tight sm:text-5xl">{t.title}</h1>
       <p className="mt-3 text-lg text-forest-soft">{t.text}</p>
+      {/* Only shown once there is a key for the AI service. */}
+      {process.env.OPENROUTER_API_KEY && (
+        <BookingHelper locale={lang} maxLength={REQUEST_MAX} t={getDictionary(lang).helper} />
+      )}
       <Suspense fallback={<p className="mt-10 min-h-dvh">{t.loading}</p>}>
         <Results lang={lang} searchParams={searchParams} />
       </Suspense>
