@@ -6,7 +6,9 @@ insert into public.tasks (id, name_en, name_ar, sort_order) values
   ('delivery', 'Pick-up and delivery', 'الاستلام والتوصيل', 3),
   ('home', 'Home help', 'المساعدة المنزلية', 4),
   ('events', 'Guests and events', 'الضيوف والمناسبات', 5),
-  ('office', 'Office errands', 'المعاملات', 6);
+  ('office', 'Office errands', 'المعاملات', 6),
+  ('queue', 'Waiting in line', 'الانتظار في الدور', 7)
+on conflict (id) do nothing;
 
 insert into public.butlers (id, name_en, name_ar, bio_en, bio_ar, gender, languages, years_of_experience, sort_order) values
   ('yousef', 'Yousef', 'يوسف', 'Knows Kuwait''s roads well and plans the day so you wait less.', 'يعرف طرق الكويت جيداً ويرتب اليوم ليقلل وقت انتظارك.', 'man', array['ar', 'en'], 9, 1),
@@ -18,37 +20,10 @@ insert into public.butlers (id, name_en, name_ar, bio_en, bio_ar, gender, langua
   ('khaled', 'Khaled', 'خالد', 'Patient with paperwork and used to government offices.', 'صبور في إنجاز الأوراق ومعتاد على الدوائر الحكومية.', 'man', array['ar'], 12, 7),
   ('noura', 'Noura', 'نورة', 'Helps with appointments, gifts and family gatherings.', 'تساعد في المواعيد والهدايا والتجمعات العائلية.', 'woman', array['ar', 'en'], 4, 8);
 
-insert into public.butler_tasks (butler_id, task_id) values
-  ('yousef', 'driving'),
-  ('yousef', 'delivery'),
-  ('yousef', 'office'),
-  ('yousef', 'shopping'),
-  ('mariam', 'events'),
-  ('mariam', 'home'),
-  ('mariam', 'shopping'),
-  ('mariam', 'driving'),
-  ('daniel', 'events'),
-  ('daniel', 'home'),
-  ('daniel', 'driving'),
-  ('daniel', 'shopping'),
-  ('priya', 'home'),
-  ('priya', 'shopping'),
-  ('priya', 'events'),
-  ('imran', 'driving'),
-  ('imran', 'delivery'),
-  ('imran', 'office'),
-  ('grace', 'shopping'),
-  ('grace', 'delivery'),
-  ('grace', 'home'),
-  ('grace', 'driving'),
-  ('khaled', 'office'),
-  ('khaled', 'driving'),
-  ('khaled', 'delivery'),
-  ('khaled', 'events'),
-  ('noura', 'driving'),
-  ('noura', 'shopping'),
-  ('noura', 'events'),
-  ('noura', 'office');
+-- Every butler does every task.
+insert into public.butler_tasks (butler_id, task_id)
+select b.id, t.id from public.butlers b cross join public.tasks t
+on conflict do nothing;
 
 insert into public.cars (plate_number, butler_id) values
   ('SAMPLE 1', 'yousef'),

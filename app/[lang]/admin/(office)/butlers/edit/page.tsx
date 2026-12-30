@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Link from "next/link";
-import { getTasks } from "@/lib/data";
 import { getOfficePeople } from "@/lib/data/office";
 import { ButlerForm } from "./butler-form";
 import { DaysOff } from "./days-off";
@@ -29,7 +28,7 @@ export default async function EditButlerPage({ params, searchParams }: Props) {
 }
 
 async function Editor({ lang, searchParams }: { lang: Locale } & Pick<Props, "searchParams">) {
-  const [{ butlers }, tasks, { butler: id }] = await Promise.all([getOfficePeople(lang), getTasks(), searchParams]);
+  const [{ butlers }, { butler: id }] = await Promise.all([getOfficePeople(lang), searchParams]);
   const { admin: t, butlers: labels } = getDictionary(lang);
   const butler = butlers.find((item) => item.id === id);
   if (id && !butler) notFound();
@@ -43,7 +42,6 @@ async function Editor({ lang, searchParams }: { lang: Locale } & Pick<Props, "se
         <ButlerForm
           key={butler?.id ?? "new"}
           butler={butler}
-          tasks={tasks.map((task) => ({ id: task.id, name: task.name[lang] }))}
           locale={lang}
           labels={labels}
           t={t}

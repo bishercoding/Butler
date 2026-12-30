@@ -53,8 +53,8 @@ test("a date stays open while its latest start time can still be booked", () => 
 
 test("wrong values in the address are ignored", () => {
   assert.deepEqual(
-    parseFilters({ date: "2027-02-30", type: "year", gender: ["man", "woman"], language: "xx", task: "<b>" }),
-    { date: undefined, type: "day", gender: undefined, language: undefined, task: undefined },
+    parseFilters({ date: "2027-02-30", type: "year", gender: ["man", "woman"], language: "xx" }),
+    { date: undefined, type: "day", gender: undefined, language: undefined },
   );
   assert.equal(parseFilters({ type: "week" }).type, "week");
 });

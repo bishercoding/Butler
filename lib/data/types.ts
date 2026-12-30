@@ -3,7 +3,7 @@ export type Localized = { en: string; ar: string };
 /** A calendar day in Kuwait, written as YYYY-MM-DD. */
 export type IsoDate = string;
 
-export type TaskId = "driving" | "shopping" | "delivery" | "home" | "events" | "office";
+export type TaskId = "driving" | "shopping" | "delivery" | "home" | "events" | "office" | "queue";
 export type Task = { id: TaskId; name: Localized };
 
 export type LanguageCode = "ar" | "en" | "hi" | "ur" | "tl" | "fr";

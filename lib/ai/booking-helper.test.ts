@@ -18,9 +18,9 @@ test("a good answer becomes filters and form answers", () => {
 });
 
 test("choices that Butler does not have are dropped", () => {
-  const odd = { ...good, date: "2026-12-01", length: "month", gender: "any", language: "xx", tasks: ["fly", "office", 3], start_time: "noon", notes: 5 };
+  const odd = { ...good, date: "2026-12-01", length: "month", gender: "any", language: "xx", tasks: ["fly", "queue", "office", 3], start_time: "noon", notes: 5 };
   assert.deepEqual(readAnswer(JSON.stringify(odd), today), {
-    date: undefined, type: "day", gender: undefined, language: undefined, taskIds: ["office"], time: "", notes: "",
+    date: undefined, type: "day", gender: undefined, language: undefined, taskIds: ["office", "queue"], time: "", notes: "",
   });
 });
 

@@ -28,15 +28,13 @@ export function BookingHelper({ locale, maxLength, t }: Props) {
     if (!result.ok) return setMessage(result.reason);
 
     const { date, type, gender, language, taskIds, time, notes } = result.answer;
-    // The booking form starts with these answers. The customer still checks them.
+    // The booking form starts with these answers, with every task ticked. The customer still checks them.
     saveDraft({ ...emptyDraft, address: draft?.address ?? emptyDraft.address, taskIds, time, notes });
     const query = new URLSearchParams();
     if (date) query.set("date", date);
     if (type === "week") query.set("type", type);
     if (gender) query.set("gender", gender);
     if (language) query.set("language", language);
-    // The list filters by one task. The rest are ticked in the booking form.
-    if (taskIds.length > 0) query.set("task", taskIds[0]);
     setMessage("done");
     router.replace(`/${locale}/butlers${query.size > 0 ? `?${query}` : ""}`, { scroll: false });
   }

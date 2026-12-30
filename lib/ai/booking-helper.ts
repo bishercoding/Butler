@@ -48,7 +48,7 @@ function instructions(today: string, startTimes: string[]): string {
     "The customer writes in English or Arabic, often Kuwaiti Arabic. Read what they need and fill in the fields.",
     "Leave a field open if they did not say it. Do not guess the butler's gender or language from the customer's own language.",
     "In Kuwaiti Arabic, واحد, أحد or شخص only means someone, so the gender stays any. وحدة, وحده, حرمة, مرة or بنت means a woman. ريال, رجال or رجل means a man.",
-    "Tasks: driving = driving people; shopping = buying things; delivery = collecting or dropping off things; home = tidying and help at home; events = guests, dinners, diwaniya; office = paperwork and government offices.",
+    "Tasks: driving = driving people; shopping = buying things; delivery = collecting or dropping off things; home = tidying and help at home; events = guests, dinners, diwaniya; office = paperwork and government offices; queue = waiting in line, such as at a restaurant or a clinic. Choose every task they need.",
     "Notes: only details that are not in the other fields. Leave out phone numbers, ID numbers and addresses.",
     `Start times that can be booked: ${startTimes.join(", ")}.`,
     `Today is the first of these dates:\n${days.join("\n")}`,

@@ -7,4 +7,5 @@ export const sampleTasks: Task[] = [
   { id: "home", name: { en: "Home help", ar: "المساعدة المنزلية" } },
   { id: "events", name: { en: "Guests and events", ar: "الضيوف والمناسبات" } },
   { id: "office", name: { en: "Office errands", ar: "المعاملات" } },
+  { id: "queue", name: { en: "Waiting in line", ar: "الانتظار في الدور" } },
 ];

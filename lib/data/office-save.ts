@@ -68,15 +68,13 @@ const PHOTO_MAX_BYTES = 3 * 1024 * 1024;
 
 export async function saveButler(_previous: SaveState, form: FormData): Promise<SaveState> {
   const languages = languageCodes.filter((code) => form.getAll("languages").includes(code));
-  const tasks = taskIds.filter((id) => form.getAll("tasks").includes(id));
   const phone = digits(form, "phone");
   const years = Number(digits(form, "years") || NaN);
   const plate = text(form, "plate");
   const gender = text(form, "gender");
-  if (!text(form, "nameEn") || !text(form, "nameAr") || languages.length === 0 || tasks.length === 0) return failed;
+  if (!text(form, "nameEn") || !text(form, "nameAr") || languages.length === 0) return failed;
   if (!["man", "woman"].includes(gender) || !Number.isInteger(years) || years > 60) return failed;
   if (phone && !/^\d{8}$/.test(phone)) return failed;
-  if (tasks.includes("driving") && !plate) return { ok: false, reason: "no-car" };
 
   const photo = form.get("photo");
   const hasPhoto = photo instanceof File && photo.size > 0;
@@ -100,7 +98,8 @@ export async function saveButler(_previous: SaveState, form: FormData): Promise<
         bioAr: text(form, "bioAr"),
         gender,
         languages,
-        taskIds: tasks,
+        // Every butler does every task.
+        taskIds,
         years,
         phone,
         plate,

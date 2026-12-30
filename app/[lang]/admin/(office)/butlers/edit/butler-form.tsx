@@ -6,7 +6,6 @@ import { officeButton, officeField, SaveMessage } from "@/components/office-form
 import type { Dictionary } from "@/content/en";
 import { saveButler } from "@/lib/data/office-save";
 import type { OfficeButler, SaveState } from "@/lib/data/office-types";
-import type { TaskId } from "@/lib/data/types";
 import { fill } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 import { languageCodes } from "@/lib/rules/search";
@@ -14,7 +13,6 @@ import { languageCodes } from "@/lib/rules/search";
 type Props = {
   /** Empty when adding a new butler. */
   butler?: OfficeButler;
-  tasks: { id: TaskId; name: string }[];
   locale: Locale;
   labels: Dictionary["butlers"];
   t: Dictionary["admin"];
@@ -22,7 +20,7 @@ type Props = {
 
 const boxStyle = "flex min-h-11 items-center gap-2.5";
 
-export function ButlerForm({ butler, tasks, locale, labels, t: admin }: Props) {
+export function ButlerForm({ butler, locale, labels, t: admin }: Props) {
   const t = admin.butlers;
   const router = useRouter();
   const [result, action, saving] = useActionState(async (previous: SaveState, form: FormData) => {
@@ -85,17 +83,6 @@ export function ButlerForm({ butler, tasks, locale, labels, t: admin }: Props) {
           ))}
         </div>
       </fieldset>
-      <fieldset>
-        <legend className="font-medium">{t.tasks}</legend>
-        <div className="mt-1 grid gap-x-4 sm:grid-cols-2">
-          {tasks.map((task) => (
-            <label key={task.id} className={boxStyle}>
-              <input type="checkbox" name="tasks" value={task.id} defaultChecked={butler?.taskIds.includes(task.id)} className="size-5 accent-forest" />
-              {task.name}
-            </label>
-          ))}
-        </div>
-      </fieldset>
       {input("phone", t.phone, butler?.phone, { inputMode: "numeric", dir: "ltr" })}
       <div className="grid gap-5 sm:grid-cols-2">
         {input("plate", t.plate, butler?.plate, { dir: "ltr" })}
@@ -113,7 +100,7 @@ export function ButlerForm({ butler, tasks, locale, labels, t: admin }: Props) {
         <button disabled={saving} className={officeButton}>
           {saving ? admin.saving : admin.save}
         </button>
-        <SaveMessage result={result} t={admin} problems={{ "no-car": t.drivingNeedsCar }} />
+        <SaveMessage result={result} t={admin} />
       </div>
     </form>
   );

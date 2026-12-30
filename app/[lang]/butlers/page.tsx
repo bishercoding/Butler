@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ButlerCard } from "@/components/butler-card";
 import { REQUEST_MAX } from "@/lib/ai/booking-helper";
-import { getButlers, getRatings, getSettings, getTasks } from "@/lib/data";
+import { getButlers, getRatings, getSettings } from "@/lib/data";
 import { getToday } from "@/lib/data/today";
 import { fill, formatDate, getDictionary, hasLocale, type Locale } from "@/lib/i18n";
 import { addDays, kuwaitDate } from "@/lib/rules/dates";
@@ -46,10 +46,9 @@ async function Results({ lang, searchParams }: { lang: Locale } & Pick<Props, "s
   const filters = parseFilters(await searchParams);
   const { now, calendar } = await getToday();
   const today = kuwaitDate(now);
-  const [butlers, ratings, tasks, settings] = await Promise.all([
+  const [butlers, ratings, settings] = await Promise.all([
     getButlers(),
     getRatings(),
-    getTasks(),
     getSettings(),
   ]);
 
@@ -88,7 +87,6 @@ async function Results({ lang, searchParams }: { lang: Locale } & Pick<Props, "s
               { value: "woman", label: t.gender.woman },
             ],
             language: languageCodes.map((code) => ({ value: code, label: t.languages[code] })),
-            task: tasks.map((task) => ({ value: task.id, label: task.name[lang] })),
           }}
         />
       </div>
@@ -108,7 +106,6 @@ async function Results({ lang, searchParams }: { lang: Locale } & Pick<Props, "s
               key={butler.id}
               butler={butler}
               rating={ratings[butler.id]}
-              tasks={tasks}
               locale={lang}
               t={t}
               query={query.size > 0 ? `?${query}` : ""}

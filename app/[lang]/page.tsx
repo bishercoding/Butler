@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButlerCard } from "@/components/butler-card";
-import { getButlers, getRatings, getSettings, getTasks } from "@/lib/data";
+import { getButlers, getRatings, getSettings } from "@/lib/data";
 import { fill, getDictionary, hasLocale } from "@/lib/i18n";
 import { formatKwd } from "@/lib/rules/money";
 
@@ -12,10 +12,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
-  const [butlers, ratings, tasks, settings] = await Promise.all([
+  const [butlers, ratings, settings] = await Promise.all([
     getButlers(),
     getRatings(),
-    getTasks(),
     getSettings(),
   ]);
   const prices = [
@@ -125,7 +124,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               key={butler.id}
               butler={butler}
               rating={ratings[butler.id]}
-              tasks={tasks}
               locale={lang}
               t={t.butlers}
             />

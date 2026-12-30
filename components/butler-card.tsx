@@ -1,20 +1,19 @@
 import Link from "next/link";
 import type { Dictionary } from "@/content/en";
-import type { Butler, Rating, Task } from "@/lib/data/types";
+import type { Butler, Rating } from "@/lib/data/types";
 import { fill, type Locale } from "@/lib/i18n";
 import { Portrait } from "./portrait";
 
 type Props = {
   butler: Butler;
   rating: Rating | undefined;
-  tasks: Task[];
   locale: Locale;
   t: Dictionary["butlers"];
   /** Chosen dates to keep on the butler's page, such as "?date=2027-01-10". */
   query?: string;
 };
 
-export function ButlerCard({ butler, rating, tasks, locale, t, query = "" }: Props) {
+export function ButlerCard({ butler, rating, locale, t, query = "" }: Props) {
   const separator = locale === "ar" ? "، " : ", ";
   const languages = butler.languages.map((code) => t.languages[code]).join(separator);
 
@@ -48,15 +47,6 @@ export function ButlerCard({ butler, rating, tasks, locale, t, query = "" }: Pro
         <br />
         {fill(t.experience, { years: butler.yearsOfExperience })}
       </p>
-      <ul className="mt-auto flex flex-wrap gap-2 pt-5 text-sm">
-        {tasks
-          .filter((task) => butler.taskIds.includes(task.id))
-          .map((task) => (
-            <li key={task.id} className="rounded-full bg-sand px-3 py-1">
-              {task.name[locale]}
-            </li>
-          ))}
-      </ul>
     </li>
   );
 }

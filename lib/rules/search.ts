@@ -7,11 +7,10 @@ export type ButlerFilters = {
   type: BookingType;
   gender?: Butler["gender"];
   language?: LanguageCode;
-  task?: TaskId;
 };
 
 export const languageCodes: LanguageCode[] = ["ar", "en", "fr", "hi", "tl", "ur"];
-export const taskIds: TaskId[] = ["driving", "shopping", "delivery", "home", "events", "office"];
+export const taskIds: TaskId[] = ["driving", "shopping", "delivery", "home", "events", "office", "queue"];
 
 type RawParams = Record<string, string | string[] | undefined>;
 
@@ -26,7 +25,6 @@ export function parseFilters(params: RawParams): ButlerFilters {
     type: oneOf("type", ["day", "week"] as const) ?? "day",
     gender: oneOf("gender", ["man", "woman"] as const),
     language: oneOf("language", languageCodes),
-    task: oneOf("task", taskIds),
   };
 }
 
@@ -51,7 +49,7 @@ export function isDateOpen(date: IsoDate, settings: Settings, now: Date): boolea
 
 export function filterButlers(
   butlers: Butler[],
-  { date, type, gender, language, task }: ButlerFilters,
+  { date, type, gender, language }: ButlerFilters,
   calendar: Calendar,
   settings: Settings,
   now: Date,
@@ -60,7 +58,6 @@ export function filterButlers(
     (butler) =>
       (!gender || butler.gender === gender) &&
       (!language || butler.languages.includes(language)) &&
-      (!task || butler.taskIds.includes(task)) &&
       (!date || isFree(butler.id, type, date, calendar, settings, now)),
   );
 }

@@ -228,7 +228,7 @@ function WhenStep({ draft, change, missing, days, times, changeHref, t }: StepPr
   );
 }
 
-function TasksStep({ draft, change, missing, tasks, butlerName, t }: StepProps) {
+function TasksStep({ draft, change, missing, tasks, t }: StepProps) {
   const isMissing = missing.includes("tasks");
   return (
     <>
@@ -255,10 +255,6 @@ function TasksStep({ draft, change, missing, tasks, butlerName, t }: StepProps) 
           ))}
         </div>
       </fieldset>
-      {!tasks.some((task) => task.id === "driving") && (
-        <p className="mt-3 text-sm text-forest-soft">{fill(t.tasks.noDriving, { name: butlerName })}</p>
-      )}
-
       <label htmlFor="notes" className="mt-6 block font-medium">
         {t.tasks.notes}
       </label>
