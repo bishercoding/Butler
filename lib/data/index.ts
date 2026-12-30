@@ -6,7 +6,7 @@ import { sampleBlockedDates, sampleBookingDays } from "../sample/calendar.ts";
 import { sampleReviews } from "../sample/reviews.ts";
 import { sampleSettings } from "../sample/settings.ts";
 import { sampleTasks } from "../sample/tasks.ts";
-import type { Butler, IsoDate, Review, Settings, Task } from "./types.ts";
+import type { Butler, IsoDate, Rating, Review, Settings, Task } from "./types.ts";
 
 export async function getButlers(): Promise<Butler[]> {
   return sampleButlers;
@@ -22,6 +22,18 @@ export async function getTasks(): Promise<Task[]> {
 
 export async function getReviews(butlerId: string): Promise<Review[]> {
   return sampleReviews.filter((review) => review.butlerId === butlerId);
+}
+
+/** Average stars by butler id. Butlers without reviews are left out. */
+export async function getRatings(): Promise<Partial<Record<string, Rating>>> {
+  const stars: Record<string, number[]> = {};
+  for (const review of sampleReviews) (stars[review.butlerId] ??= []).push(review.stars);
+  return Object.fromEntries(
+    Object.entries(stars).map(([id, list]) => [
+      id,
+      { average: list.reduce((sum, value) => sum + value, 0) / list.length, count: list.length },
+    ]),
+  );
 }
 
 export async function getSettings(): Promise<Settings> {

@@ -85,7 +85,7 @@ docs/              PRD and this plan
 
 ### Phase B: Finding a butler
 
-- [ ] **M3. Home page and butler list**
+- [x] **M3. Home page and butler list**
   - Home page: what Butler does, how it works, prices and some butlers
   - Butler list with filters: dates, male or female, language and task
   - A helpful message when no one matches

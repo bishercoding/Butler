@@ -28,6 +28,8 @@ export type Review = {
   comment: Localized;
 };
 
+export type Rating = { average: number; count: number };
+
 export type BookingType = "day" | "week";
 
 /** One day in a butler's calendar that a booking uses. */
