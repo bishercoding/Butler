@@ -108,7 +108,7 @@ docs/              PRD and this plan
   - **Try it:** sign up and try to book. You are stopped while the ID is waiting. Approve it in Demo controls, and you can continue.
   - **Commit:** `Add demo account and ID status`
 
-- [ ] **M6. Booking steps**
+- [x] **M6. Booking steps**
   - Day or week, dates and start time
   - Tasks and notes, address, and rules (adult at home, banned tasks)
   - Driving shows only for butlers who can drive

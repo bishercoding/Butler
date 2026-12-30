@@ -3,71 +3,25 @@
 // The demo account. It stays in this browser and is never sent anywhere.
 // In Part 2, these functions talk to Supabase.
 import { useSyncExternalStore } from "react";
-import type { Account, Customer, IdStatus } from "./types";
+import { createBrowserStore } from "./browser-store";
 import { CLOCK_COOKIE, parseClockOffset } from "./demo-clock";
+import { clearDraft } from "./draft";
+import type { Account, Customer, IdStatus } from "./types";
 
-const KEY = "butler-demo-account-v1";
 const empty: Account = { customer: null, signedIn: false, idCheck: null };
-const listeners = new Set<() => void>();
 
-let cachedText: string | null = null;
-let cachedAccount: Account = empty;
-// Used when the browser does not allow storage, such as in some private windows.
-let memoryText: string | null = null;
-
-function readText(): string | null {
-  try {
-    return localStorage.getItem(KEY) ?? memoryText;
-  } catch {
-    return memoryText;
-  }
-}
-
-function parse(text: string | null): Account {
-  if (!text) return empty;
-  try {
-    const { customer, signedIn, idCheck } = JSON.parse(text);
-    const hasCustomer = typeof customer?.name === "string" && typeof customer?.phone === "string";
-    if (!hasCustomer) return empty;
-    const hasCheck = ["waiting", "approved", "rejected"].includes(idCheck?.status);
-    return { customer, signedIn: signedIn === true, idCheck: hasCheck ? idCheck : null };
-  } catch {
-    return empty;
-  }
-}
-
-function getAccount(): Account {
-  const text = readText();
-  if (text !== cachedText) {
-    cachedText = text;
-    cachedAccount = parse(text);
-  }
-  return cachedAccount;
-}
-
-function save(account: Account | null) {
-  memoryText = account && JSON.stringify(account);
-  try {
-    if (memoryText) localStorage.setItem(KEY, memoryText);
-    else localStorage.removeItem(KEY);
-  } catch {
-    // Storage is not allowed. The account lasts until the page is closed.
-  }
-  listeners.forEach((listener) => listener());
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  window.addEventListener("storage", listener);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", listener);
-  };
-}
+const store = createBrowserStore<Account>("butler-demo-account-v1", empty, (value) => {
+  const { customer, signedIn, idCheck } = value as Account;
+  const hasCustomer = typeof customer?.name === "string" && typeof customer?.phone === "string";
+  if (!hasCustomer) return empty;
+  const hasCheck = ["waiting", "approved", "rejected"].includes(idCheck?.status ?? "");
+  return { customer, signedIn: signedIn === true, idCheck: hasCheck ? idCheck : null };
+});
+const { get: getAccount, set: save } = store;
 
 /** The account, or undefined for a moment while the page starts. */
 export function useAccount(): Account | undefined {
-  return useSyncExternalStore<Account | undefined>(subscribe, getAccount, () => undefined);
+  return useSyncExternalStore<Account | undefined>(store.subscribe, getAccount, () => undefined);
 }
 
 /** Signs in if this browser knows the number. Returns false for a new number. */
@@ -79,6 +33,8 @@ export function signIn(phone: string): boolean {
 }
 
 export function signUp(customer: Customer) {
+  // Do not show one person's address to the next person.
+  clearDraft();
   save({ customer, signedIn: true, idCheck: null });
 }
 
@@ -108,5 +64,6 @@ export function setDemoNow(moment: number | null) {
 
 export function resetDemo() {
   setDemoNow(null);
+  clearDraft();
   save(null);
 }

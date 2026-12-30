@@ -3,13 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Portrait } from "@/components/portrait";
-import { getButler, getCalendar, getSettings } from "@/lib/data";
+import { getButler, getCalendar, getSettings, getTasks } from "@/lib/data";
 import { getClock } from "@/lib/data/clock";
-import { formatDate, getDictionary, hasLocale, type Locale } from "@/lib/i18n";
-import { bookingDays } from "@/lib/rules/booking";
+import { fill, formatDate, formatTime, getDictionary, hasLocale, type Locale } from "@/lib/i18n";
+import { bookingDays, checkAvailability, HOURS_PER_DAY } from "@/lib/rules/booking";
 import { kuwaitDate } from "@/lib/rules/dates";
 import { bookingPriceFils, formatKwd } from "@/lib/rules/money";
 import { isFree, parseFilters } from "@/lib/rules/search";
+import { BookingForm } from "./booking-form";
 import { BookingGate } from "./booking-gate";
 
 type Props = PageProps<"/[lang]/book">;
@@ -61,7 +62,21 @@ async function Booking({ lang, searchParams }: { lang: Locale } & Pick<Props, "s
     );
   }
 
-  const lastDay = bookingDays(butler.id, type, date).findLast((day) => day.kind === "work")!;
+  const tasks = (await getTasks()).filter((task) => butler.taskIds.includes(task.id));
+  const days = bookingDays(butler.id, type, date).map(({ date, kind }) => ({
+    date,
+    kind,
+    label: formatDate(date, lang),
+  }));
+  const lastDay = days.findLast((day) => day.kind === "work")!;
+  const times = settings.startTimes.map((time) => {
+    const end = `${Number(time.slice(0, 2)) + HOURS_PER_DAY}${time.slice(2)}`;
+    return {
+      value: time,
+      label: fill(t.form.when.hours, { from: formatTime(time, lang), to: formatTime(end, lang) }),
+      free: checkAvailability({ butlerId: butler.id, type, start: date, time }, calendar, settings, now).ok,
+    };
+  });
   const query = new URLSearchParams({ butler: butler.id, date, type }).toString();
 
   return (
@@ -72,7 +87,7 @@ async function Booking({ lang, searchParams }: { lang: Locale } & Pick<Props, "s
           <h2 className="font-display text-2xl font-bold">{butler.name[lang]}</h2>
           <p>
             {formatDate(date, lang)}
-            {type === "week" && ` ${t.to} ${formatDate(lastDay.date, lang)}`}
+            {type === "week" && ` ${t.to} ${lastDay.label}`}
           </p>
           <p className="mt-1 font-semibold tabular-nums">
             {formatKwd(bookingPriceFils(type, settings), lang)}
@@ -82,7 +97,19 @@ async function Booking({ lang, searchParams }: { lang: Locale } & Pick<Props, "s
           </p>
         </div>
       </div>
-      <BookingGate accountHref={`/${lang}/account?${query}`} t={t} />
+      <BookingGate accountHref={`/${lang}/account?${query}`} t={t}>
+        <BookingForm
+          // The rules must be accepted again for another butler or other dates.
+          bookingKey={query}
+          butlerName={butler.name[lang]}
+          changeHref={`/${lang}/butlers/${butler.id}?date=${date}&type=${type}`}
+          days={days}
+          times={times}
+          tasks={tasks.map((task) => ({ id: task.id, name: task.name[lang] }))}
+          freeCancelHours={settings.freeCancelHours}
+          t={t.form}
+        />
+      </BookingGate>
     </>
   );
 }

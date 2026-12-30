@@ -1,6 +1,8 @@
 import { ar } from "@/content/ar";
 import { en, type Dictionary } from "@/content/en";
 
+export { fill } from "./fill";
+
 export const locales = ["en", "ar"] as const;
 export type Locale = (typeof locales)[number];
 
@@ -16,11 +18,6 @@ export function getDictionary(locale: Locale): Dictionary {
 
 export function getDirection(locale: Locale): "ltr" | "rtl" {
   return locale === "ar" ? "rtl" : "ltr";
-}
-
-/** Fills {placeholders} in a text. */
-export function fill(text: string, values: Record<string, string | number>): string {
-  return text.replace(/\{(\w+)\}/g, (match, key) => String(values[key] ?? match));
 }
 
 // Arabic text with the same calendar and digits as the rest of the site.
@@ -50,4 +47,12 @@ export function listWeekdays(locale: Locale): { short: string; long: string }[] 
     const long = format(date, locale, { weekday: "long" });
     return { long, short: locale === "ar" ? long.replace(/^ال/, "") : long.slice(0, 3) };
   });
+}
+
+/** Shows a time such as "13:00" as "1:00 pm". */
+export function formatTime(time: string, locale: Locale): string {
+  const [hours, minutes] = time.split(":");
+  const hour = Number(hours);
+  const half = locale === "ar" ? (hour < 12 ? "ص" : "م") : hour < 12 ? "am" : "pm";
+  return `${hour % 12 || 12}:${minutes} ${half}`;
 }

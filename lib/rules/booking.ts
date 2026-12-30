@@ -2,6 +2,7 @@ import type { BlockedDate, BookingDay, BookingType, IsoDate, Settings } from "..
 import { addDays, hoursBetween, isRealDate, kuwaitDate, kuwaitMoment } from "./dates.ts";
 
 export const MAX_WORK_DAYS_IN_A_ROW = 6;
+export const HOURS_PER_DAY = 8;
 
 /** The calendar days a booking uses. A week is 6 work days, then a rest day. */
 export function bookingDays(butlerId: string, type: BookingType, start: IsoDate): BookingDay[] {

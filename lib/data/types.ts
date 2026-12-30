@@ -56,3 +56,26 @@ export type IdStatus = "waiting" | "approved" | "rejected";
 export type IdCheck = { status: IdStatus };
 
 export type Account = { customer: Customer | null; signedIn: boolean; idCheck: IdCheck | null };
+
+export type Governorate = "capital" | "hawalli" | "farwaniya" | "ahmadi" | "jahra" | "mubarak";
+
+export type Address = {
+  governorate: Governorate | "";
+  area: string;
+  block: string;
+  street: string;
+  building: string;
+  directions: string;
+};
+
+/** The answers in the booking form, before a booking exists. */
+export type BookingDraft = {
+  /** The butler and dates these answers belong to. */
+  bookingKey: string;
+  time: string;
+  taskIds: TaskId[];
+  notes: string;
+  address: Address;
+  adultAtHome: boolean;
+  noBannedTasks: boolean;
+};
