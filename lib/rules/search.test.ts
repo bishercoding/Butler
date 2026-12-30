@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getButlers, getCalendar, getRatings, getSettings } from "../data/index.ts";
+import { sampleButlers as butlers } from "../sample/butlers.ts";
+import { sampleBlockedDates, sampleBookingDays } from "../sample/calendar.ts";
+import { sampleReviews } from "../sample/reviews.ts";
+import { sampleSettings as settings } from "../sample/settings.ts";
 import { addDays, kuwaitDate, kuwaitMoment } from "./dates.ts";
+import { averageRatings } from "./reviews.ts";
 import { filterButlers, isDateOpen, listFreeDates, parseFilters, type ButlerFilters } from "./search.ts";
 
 const now = kuwaitMoment("2027-01-01", "10:00");
 const today = kuwaitDate(now);
-const [butlers, calendar, settings] = await Promise.all([getButlers(), getCalendar(today), getSettings()]);
+const calendar = { days: sampleBookingDays(today), blocked: sampleBlockedDates(today) };
 
 const find = (filters: Partial<ButlerFilters>) =>
   filterButlers(butlers, { type: "day", ...filters }, calendar, settings, now).map((butler) => butler.id);
@@ -51,8 +55,8 @@ test("wrong values in the address are ignored", () => {
   assert.equal(parseFilters({ type: "week" }).type, "week");
 });
 
-test("ratings are averages, and a new butler has none", async () => {
-  const ratings = await getRatings();
+test("ratings are averages, and a new butler has none", () => {
+  const ratings = averageRatings(sampleReviews);
   assert.deepEqual(ratings.yousef, { average: 4.5, count: 2 });
   assert.equal(ratings.noura, undefined);
 });

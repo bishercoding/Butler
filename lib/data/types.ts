@@ -26,7 +26,8 @@ export type Review = {
   id: string;
   butlerId: string;
   author: Localized;
-  stars: 1 | 2 | 3 | 4 | 5;
+  /** 1 to 5. */
+  stars: number;
   comment: Localized;
 };
 

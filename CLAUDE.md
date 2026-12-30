@@ -11,7 +11,7 @@ A web app where people in Kuwait book a butler for a day or a week to help with 
 - `app/`: Next.js 16, React 19, TypeScript, Tailwind CSS 4 (all screens)
 - `lib/data/`: the only place that reads or saves data
 - `lib/rules/`: booking rules, with tests
-- Hosting: Vercel. No database in Part 1. Supabase comes in Part 2.
+- Database and logins: Supabase, from M10. Hosting: Vercel.
 
 ## How to work
 1. **One milestone at a time.** Finish the current milestone in PLAN.md before starting the next.
