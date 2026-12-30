@@ -75,7 +75,7 @@ docs/              PRD and this plan
   - **Try it:** open the Vercel link on a phone. Change to Arabic. The whole layout turns around.
   - **Commit:** `Add Butler look, Arabic and English, and Vercel hosting`
 
-- [ ] **M2. Sample data and booking rules**
+- [x] **M2. Sample data and booking rules**
   - 8 sample butlers (men and women), tasks, reviews and settings
   - The `lib/data` layer and the test tool
   - Rules for free dates, a 6-day week, the rest day, prices and the 24-hour limit
