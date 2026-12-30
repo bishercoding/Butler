@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { getBookingInfo } from "@/lib/booking-info";
-import { getDictionary, hasLocale } from "@/lib/i18n";
+import { requireStaff } from "@/lib/data/office";
+import { getDictionary, hasLocale, type Locale } from "@/lib/i18n";
 import { AllBookings } from "./all-bookings";
 
 type Props = PageProps<"/[lang]/admin/bookings">;
@@ -16,5 +18,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AdminBookingsPage({ params }: Props) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
+
+  return (
+    <Suspense fallback={<p>{getDictionary(lang).admin.loading}</p>}>
+      <Bookings lang={lang} />
+    </Suspense>
+  );
+}
+
+async function Bookings({ lang }: { lang: Locale }) {
+  await requireStaff(lang);
   return <AllBookings info={await getBookingInfo(lang)} t={getDictionary(lang).admin} />;
 }

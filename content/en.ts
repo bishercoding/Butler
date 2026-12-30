@@ -339,7 +339,22 @@ export const en = {
   },
   admin: {
     title: "Office",
-    demo: "Open demo: there is no login here, and you only see bookings made in this browser. In the real app, only the office team can open these pages.",
+    signOut: "Sign out",
+    login: {
+      title: "Office login",
+      text: "Only for the Butler office team. Customers sign in on the account page.",
+      email: "Email",
+      password: "Password",
+      action: "Sign in",
+      pending: "Signing in",
+      problems: {
+        missing: "Enter your email and password.",
+        wrong: "The email or password is not right.",
+        "not-staff": "This account is not part of the office team.",
+        "try-later": "We could not sign you in. Please wait a minute and try again.",
+      },
+    },
+    demo: "Demo: for now, you only see bookings made in this browser.",
     nav: { label: "Office menu", today: "Today", bookings: "Bookings", calendar: "Calendar" },
     loading: "Loading",
     today: "Visits today",

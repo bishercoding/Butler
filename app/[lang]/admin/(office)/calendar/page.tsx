@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getButlers } from "@/lib/data";
 import { getToday } from "@/lib/data/today";
+import { requireStaff } from "@/lib/data/office";
 import { getDictionary, hasLocale, type Locale } from "@/lib/i18n";
 import { OfficeCalendar } from "./office-calendar";
 
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AdminCalendarPage({ params }: Props) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
+
   return (
     <Suspense fallback={<p>{getDictionary(lang).admin.loading}</p>}>
       <Calendar lang={lang} />
@@ -26,6 +28,7 @@ export default async function AdminCalendarPage({ params }: Props) {
 }
 
 async function Calendar({ lang }: { lang: Locale }) {
+  await requireStaff(lang);
   const [{ officeCalendar }, butlers] = await Promise.all([getToday(), getButlers()]);
   return (
     <OfficeCalendar
