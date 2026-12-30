@@ -3,11 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Portrait } from "@/components/portrait";
-import { getButler, getButlers, getCalendar, getRatings, getReviews, getSettings, getTasks } from "@/lib/data";
-import { getClock } from "@/lib/data/clock";
+import { getButler, getButlers, getRatings, getReviews, getSettings, getTasks } from "@/lib/data";
+import { getToday } from "@/lib/data/today";
 import type { Butler } from "@/lib/data/types";
 import { fill, formatDate, formatMonth, getDictionary, hasLocale, listWeekdays, type Locale } from "@/lib/i18n";
-import { kuwaitDate } from "@/lib/rules/dates";
 import { formatKwd } from "@/lib/rules/money";
 import { listFreeDates, parseFilters } from "@/lib/rules/search";
 import { DatePicker, type PickerMonth } from "./date-picker";
@@ -129,8 +128,8 @@ type PickerProps = { lang: Locale; butler: Butler } & Pick<Props, "searchParams"
 
 async function Picker({ lang, butler, searchParams }: PickerProps) {
   const { date, type } = parseFilters(await searchParams);
-  const { now, realNow } = await getClock();
-  const [calendar, settings] = await Promise.all([getCalendar(kuwaitDate(realNow)), getSettings()]);
+  const { now, calendar } = await getToday();
+  const settings = await getSettings();
 
   // Dates are written out here, so every browser shows the same words.
   const dates = listFreeDates(butler.id, calendar, settings, now).map((item) => ({

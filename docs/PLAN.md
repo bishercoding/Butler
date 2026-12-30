@@ -117,7 +117,7 @@ docs/              PRD and this plan
   - **Try it:** book a week. You see 6 days and the rest day. You cannot continue without accepting the rules.
   - **Commit:** `Add booking steps`
 
-- [ ] **M7. Summary, hold and payment step**
+- [x] **M7. Summary, hold and payment step**
   - Full price in KWD, and a 15-minute hold with a timer
   - Payment step that says online payment is coming soon
   - "Confirm booking" makes it Confirmed and Not collected

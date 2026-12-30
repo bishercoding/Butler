@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { decideId, getDemoNow, resetDemo, setDemoNow, useAccount } from "@/lib/data/account";
+import { clearBookings } from "@/lib/data/bookings";
 import type { Dictionary } from "@/content/en";
 import { kuwaitDate, kuwaitMoment } from "@/lib/rules/dates";
 
@@ -79,6 +80,7 @@ export function DemoControls({ t }: { t: Dictionary["demoControls"] }) {
             className={`${buttonStyle} mt-3`}
             onClick={() => {
               resetDemo();
+              clearBookings();
               changeTime(null);
             }}
           >

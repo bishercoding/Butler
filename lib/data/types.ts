@@ -48,6 +48,7 @@ export type Settings = {
   maxDaysAhead: number;
   minHoursBeforeStart: number;
   freeCancelHours: number;
+  holdMinutes: number;
 };
 
 export type Customer = { name: string; /** 8 digits, without +965. */ phone: string };
@@ -79,3 +80,35 @@ export type BookingDraft = {
   adultAtHome: boolean;
   noBannedTasks: boolean;
 };
+
+/** Dates kept for one customer while they check the summary. */
+export type Hold = {
+  butlerId: string;
+  type: BookingType;
+  start: IsoDate;
+  /** The browser tab in the demo. In Part 2, the customer. */
+  holder: string;
+  heldAt: number;
+  endsAt: number;
+};
+
+export type Booking = {
+  /** Shown to the customer, such as "BTL-204518". */
+  number: string;
+  customerPhone: string;
+  butlerId: string;
+  type: BookingType;
+  start: IsoDate;
+  time: string;
+  taskIds: TaskId[];
+  notes: string;
+  address: Address;
+  status: "confirmed";
+  payment: "not-collected";
+  /** The price and cancelling rule stay as they were when the booking was made. */
+  priceFils: number;
+  freeCancelHours: number;
+  bookedAt: number;
+};
+
+export type BookingState = { holds: Hold[]; bookings: Booking[] };

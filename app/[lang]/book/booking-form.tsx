@@ -5,8 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/content/en";
 import { saveDraft, useDraft } from "@/lib/data/draft";
-import type { Address, BookingDraft, TaskId } from "@/lib/data/types";
-import { fill } from "@/lib/fill";
+import { letGoOfDates } from "@/lib/data/bookings";
+import type { Address, BookingDraft, BookingType, Settings, TaskId } from "@/lib/data/types";
+import { fill } from "@/lib/format";
+import type { Locale } from "@/lib/i18n";
+import type { Calendar } from "@/lib/rules/booking";
 import {
   DRAFT_STEPS,
   type DraftField,
@@ -16,21 +19,26 @@ import {
   NOTES_MAX,
   openStep,
 } from "@/lib/rules/draft";
+import { Summary } from "./summary";
 
 type Text = Dictionary["book"]["form"];
 
-type Props = {
+export type BookingFormProps = {
   bookingKey: string;
+  dates: { butlerId: string; type: BookingType; start: string };
+  datesLabel: string;
+  office: { calendar: Calendar; settings: Settings };
+  price: string;
+  locale: Locale;
   butlerName: string;
   changeHref: string;
   days: { date: string; kind: "work" | "rest"; label: string }[];
   times: { value: string; label: string; free: boolean }[];
   tasks: { id: TaskId; name: string }[];
-  freeCancelHours: number;
   t: Text;
 };
 
-type StepProps = Props & {
+type StepProps = BookingFormProps & {
   draft: BookingDraft;
   change: (part: Partial<BookingDraft>) => void;
   missing: DraftField[];
@@ -41,7 +49,7 @@ const inputStyle =
 const choiceStyle =
   "flex min-h-13 cursor-pointer items-center gap-3 rounded-xl border border-forest/40 bg-white/60 px-4 py-3 has-checked:border-forest has-checked:bg-sand has-checked:font-medium has-disabled:cursor-default has-disabled:opacity-50";
 
-export function BookingForm(props: Props) {
+export function BookingForm(props: BookingFormProps) {
   const { t } = props;
   const saved = useDraft();
   const wantedStep = Number(useSearchParams().get("step") ?? 1) - 1;
@@ -125,10 +133,10 @@ export function BookingForm(props: Props) {
       {step === 2 && <AddressStep {...stepProps} />}
       {step === 3 && <RulesStep {...stepProps} />}
       {finished && (
-        <div className="rounded-3xl bg-sand p-6">
+        <>
           <StepTitle>{t.done.title}</StepTitle>
-          <p className="mt-2 leading-7">{t.done.text}</p>
-        </div>
+          <Summary {...props} draft={draft} goTo={goTo} />
+        </>
       )}
 
       <div className="mt-8 flex gap-3">
@@ -208,7 +216,7 @@ function WhenStep({ draft, change, missing, days, times, changeHref, t }: StepPr
           </ol>
         </>
       )}
-      <Link href={changeHref} className="mt-4 inline-flex min-h-11 items-center font-medium underline underline-offset-4">
+      <Link href={changeHref} onClick={letGoOfDates} className="mt-4 inline-flex min-h-11 items-center font-medium underline underline-offset-4">
         {t.when.changeDates}
       </Link>
     </>
@@ -341,7 +349,7 @@ function AddressStep({ draft, change, missing, t }: StepProps) {
   );
 }
 
-function RulesStep({ draft, change, missing, freeCancelHours, t }: StepProps) {
+function RulesStep({ draft, change, missing, office, t }: StepProps) {
   const rules = [
     { field: "adultAtHome", label: t.rules.adult },
     { field: "noBannedTasks", label: t.rules.noBanned },
@@ -358,7 +366,7 @@ function RulesStep({ draft, change, missing, freeCancelHours, t }: StepProps) {
       </ul>
       <p className="mt-3 leading-7 text-forest-soft">{t.rules.refuse}</p>
       <h3 className="mt-6 text-lg font-semibold">{t.rules.cancelTitle}</h3>
-      <p className="mt-1 leading-7">{fill(t.rules.cancel, { hours: freeCancelHours })}</p>
+      <p className="mt-1 leading-7">{fill(t.rules.cancel, { hours: office.settings.freeCancelHours })}</p>
 
       <div className="mt-6 grid gap-2">
         {rules.map(({ field, label }) => (

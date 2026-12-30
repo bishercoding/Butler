@@ -11,4 +11,5 @@ export const sampleSettings: Settings = {
   maxDaysAhead: 60,
   minHoursBeforeStart: 12,
   freeCancelHours: 24,
+  holdMinutes: 15,
 };

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ButlerCard } from "@/components/butler-card";
-import { getButlers, getCalendar, getRatings, getSettings, getTasks } from "@/lib/data";
-import { getClock } from "@/lib/data/clock";
+import { getButlers, getRatings, getSettings, getTasks } from "@/lib/data";
+import { getToday } from "@/lib/data/today";
 import { fill, formatDate, getDictionary, hasLocale, type Locale } from "@/lib/i18n";
 import { addDays, kuwaitDate } from "@/lib/rules/dates";
 import { filterButlers, isDateOpen, languageCodes, parseFilters } from "@/lib/rules/search";
@@ -38,11 +38,10 @@ export default async function ButlersPage({ params, searchParams }: Props) {
 async function Results({ lang, searchParams }: { lang: Locale } & Pick<Props, "searchParams">) {
   const t = getDictionary(lang).butlers;
   const filters = parseFilters(await searchParams);
-  const { now, realNow } = await getClock();
+  const { now, calendar } = await getToday();
   const today = kuwaitDate(now);
-  const [butlers, calendar, ratings, tasks, settings] = await Promise.all([
+  const [butlers, ratings, tasks, settings] = await Promise.all([
     getButlers(),
-    getCalendar(kuwaitDate(realNow)),
     getRatings(),
     getTasks(),
     getSettings(),
